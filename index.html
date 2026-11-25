@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Date Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        champagne: {
+                            50: '#FAF8F5',
+                            100: '#F3EFE6',
+                            200: '#E4D9C5',
+                            300: '#D5C3A3',
+                            400: '#C6AC81',
+                            500: '#B7965F',
+                            600: '#9E7E47',
+                            700: '#7E6336',
+                            800: '#5F4A27',
+                            900: '#3F3018',
+                        },
+                        amberAccent: '#E09F3E',
+                        darkBg: '#0F0E0C',
+                        cardBg: '#181714',
+                        cardBorder: '#28251E'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0F0E0C;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #28251E;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B7965F;
+        }
+        .glass-panel {
+            background: rgba(24, 23, 20, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(228, 217, 197, 0.12);
+        }
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #FFF6E5 0%, #D5C3A3 50%, #B7965F 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .badge-glow {
+            box-shadow: 0 0 15px rgba(183, 150, 95, 0.25);
+        }
+        /* Finn the Irish Setter Animations */
+        @keyframes finnBounce {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-2px) rotate(-1deg); }
+            75% { transform: translateY(-2px) rotate(1deg); }
+        }
+        @keyframes finnIdle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-1.5px); }
+        }
+        @keyframes finnTailWag {
+            0%, 100% { transform: rotate(-18deg); }
+            50% { transform: rotate(22deg); }
+        }
+        @keyframes finnTailFast {
+            0%, 100% { transform: rotate(-28deg); }
+            50% { transform: rotate(32deg); }
+        }
+        @keyframes finnEarFlop {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-6deg); }
+        }
+        @keyframes finnLegFront {
+            0%, 100% { transform: rotate(-16deg); }
+            50% { transform: rotate(18deg); }
+        }
+        @keyframes finnLegBack {
+            0%, 100% { transform: rotate(18deg); }
+            50% { transform: rotate(-16deg); }
+        }
+        @keyframes finnTongue {
+            0%, 100% { transform: scaleY(0.85); }
+            50% { transform: scaleY(1.15); }
+        }
+        #finn-companion {
+            touch-action: none;
+            user-select: none;
+        }
+        #finn-companion.walking .finn-body-group {
+            animation: finnBounce 0.38s ease-in-out infinite;
+        }
+        #finn-companion.idle .finn-body-group {
+            animation: finnIdle 1.8s ease-in-out infinite;
+        }
+        /* Ragdoll state: disable keyframe loops and set exact joint pivot origins */
+        #finn-companion.lifted .finn-body-group,
+        #finn-companion.lifted .finn-leg-fl,
+        #finn-companion.lifted .finn-leg-fr,
+        #finn-companion.lifted .finn-leg-bl,
+        #finn-companion.lifted .finn-leg-br,
+        #finn-companion.lifted .finn-ear,
+        #finn-companion.lifted .finn-tail {
+            animation: none;
+        }
+        #finn-companion.lifted .finn-body-group {
+            transform-origin: 50px 46px;
+        }
+        #finn-companion.lifted .finn-leg-fl {
+            transform-origin: 67px 54px;
+        }
+        #finn-companion.lifted .finn-leg-fr {
+            transform-origin: 63px 54px;
+        }
+        #finn-companion.lifted .finn-leg-bl {
+            transform-origin: 31px 54px;
+        }
+        #finn-companion.lifted .finn-leg-br {
+            transform-origin: 29px 54px;
+        }
+        #finn-companion.lifted .finn-ear {
+            transform-origin: 69px 21px;
+        }
+        #finn-companion.lifted .finn-tail {
+            transform-origin: 24px 48px;
+        }
+        #finn-companion .finn-tail {
+            transform-origin: 24px 48px;
+            animation: finnTailWag 0.55s ease-in-out infinite;
+        }
+        #finn-companion.excited .finn-tail {
+            animation: finnTailFast 0.18s ease-in-out infinite;
+        }
+        #finn-companion.walking .finn-ear {
+            transform-origin: 69px 21px;
+            animation: finnEarFlop 0.38s ease-in-out infinite;
+        }
+        #finn-companion.walking .finn-leg-fl {
+            transform-origin: 67px 54px;
+            animation: finnLegFront 0.38s ease-in-out infinite;
+        }
+        #finn-companion.walking .finn-leg-fr {
+            transform-origin: 63px 54px;
+            animation: finnLegBack 0.38s ease-in-out infinite;
+        }
+        #finn-companion.walking .finn-leg-bl {
+            transform-origin: 31px 54px;
+            animation: finnLegBack 0.38s ease-in-out infinite;
+        }
+        #finn-companion.walking .finn-leg-br {
+            transform-origin: 29px 54px;
+            animation: finnLegFront 0.38s ease-in-out infinite;
+        }
+        #finn-companion .finn-tongue {
+            transform-origin: 82px 31px;
+            animation: finnTongue 0.45s ease-in-out infinite;
+        }
+        .finn-speech-bubble {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+    </style>
+</head>
+<body class="bg-darkBg text-neutral-200 font-sans min-h-screen flex flex-col selection:bg-champagne-500 selection:text-black">
+
+    <header class="sticky top-0 z-30 border-b border-cardBorder/80 glass-panel">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-full bg-champagne-500/10 border border-champagne-400/30 flex items-center justify-center text-champagne-300">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <span class="text-xs uppercase tracking-widest text-champagne-400 font-semibold">Special Edition</span>
+                    <h1 class="font-serif text-lg sm:text-xl font-medium text-neutral-100">The Birthday Experience</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <button onclick="exportStateToJson()" class="p-2.5 sm:px-3 sm:py-2 rounded-xl bg-cardBg hover:bg-cardBorder/60 border border-cardBorder text-neutral-300 hover:text-champagne-300 text-xs font-medium flex items-center space-x-1.5 transition-colors cursor-pointer" title="Daten als JSON exportieren (Backup / Transfer)">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span class="hidden lg:inline">Export</span>
+                </button>
+
+                <button onclick="triggerImportJson()" class="p-2.5 sm:px-3 sm:py-2 rounded-xl bg-cardBg hover:bg-cardBorder/60 border border-cardBorder text-neutral-300 hover:text-champagne-300 text-xs font-medium flex items-center space-x-1.5 transition-colors cursor-pointer" title="JSON-Backup importieren">
+                    <i data-lucide="upload" class="w-4 h-4"></i>
+                    <span class="hidden lg:inline">Import</span>
+                </button>
+                <input type="file" id="json-import-input" accept="application/json,.json" class="hidden" onchange="handleImportJson(event)">
+
+                <button onclick="openEditorModal(null)" class="flex items-center space-x-2 bg-champagne-500 hover:bg-champagne-400 text-black px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-md cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Neues Erlebnis</span>
+                </button>
+
+                <div class="flex items-center space-x-2 bg-cardBg/90 border border-champagne-500/30 rounded-full px-4 py-2 shadow-lg">
+                    <i data-lucide="wallet" class="w-4 h-4 text-champagne-400"></i>
+                    <div class="text-xs sm:text-sm">
+                        <span class="text-neutral-400 hidden sm:inline">Restbudget:</span>
+                        <span id="budget-counter" class="font-semibold text-champagne-300 ml-1">CHF 300.-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+        <section class="relative overflow-hidden rounded-3xl border border-champagne-500/20 bg-gradient-to-br from-cardBg via-[#1D1B16] to-darkBg p-8 sm:p-12 shadow-2xl">
+            <div class="absolute -top-24 -right-24 w-96 h-96 bg-champagne-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-amberAccent/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 max-w-3xl space-y-6">
+                <div class="inline-flex items-center space-x-2 bg-champagne-500/10 border border-champagne-400/20 text-champagne-300 text-xs font-semibold px-3 py-1.5 rounded-full uppercase tracking-wider">
+                    <i data-lucide="gift" class="w-3.5 h-3.5"></i>
+                    <span>Geschenkgutscheine</span>
+                </div>
+
+                <h2 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-neutral-100 leading-tight">
+                    Happy Birthday! <br>
+                    <span class="gold-gradient-text italic font-normal">Erlebnisse nach deiner Wahl</span>
+                </h2>
+
+                <p class="text-neutral-300 text-base sm:text-lg leading-relaxed font-light">
+                    Wähle ein Erlebnis für jetzt oder für unsere Weltreise!
+                </p>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 border-t border-cardBorder">
+                    <div>
+                        <p class="text-xs text-neutral-400 uppercase tracking-wider">Gesamtbudget</p>
+                        <p class="text-lg font-semibold text-neutral-100">CHF 300.-</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-neutral-400 uppercase tracking-wider">Auswahlmöglichkeiten</p>
+                        <p id="total-count-badge" class="text-lg font-semibold text-neutral-100">24</p>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <p class="text-xs text-neutral-400 uppercase tracking-wider">Eingelöst</p>
+                        <p id="redeemed-count-badge" class="text-lg font-semibold text-champagne-400">0 Dates</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-cardBorder pb-6">
+                <div class="flex items-center space-x-2 bg-cardBg p-1.5 rounded-2xl border border-cardBorder self-start">
+                    <button id="tab-available" onclick="switchMainTab('available')" class="px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 bg-champagne-500 text-black shadow-md cursor-pointer">
+                        Mögliche Erlebnisse (<span id="available-count">24</span>)
+                    </button>
+                    <button id="tab-claimed" onclick="switchMainTab('claimed')" class="px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-neutral-400 hover:text-neutral-100 cursor-pointer">
+                        Bereits erlebt (<span id="claimed-count">0</span>)
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="relative">
+                        <select id="category-filter" onchange="applyFilters()" class="bg-cardBg border border-cardBorder text-neutral-300 text-sm rounded-xl px-4 py-2.5 pr-8 appearance-none focus:outline-none focus:border-champagne-400 cursor-pointer">
+                            <option value="all">Alle Kategorien</option>
+                            <option value="culinary">Kulinarik & Tasting</option>
+                            <option value="outdoor">Outdoor & Abenteuer</option>
+                            <option value="cozy">Kreativ & Gemütlich</option>
+                            <option value="travel">Weltreise</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-neutral-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+
+                    <div class="relative">
+                        <select id="duration-filter" onchange="applyFilters()" class="bg-cardBg border border-cardBorder text-neutral-300 text-sm rounded-xl px-4 py-2.5 pr-8 appearance-none focus:outline-none focus:border-champagne-400 cursor-pointer">
+                            <option value="all">Jede Dauer</option>
+                            <option value="quick">Kurz (1–3h)</option>
+                            <option value="half-day">Halbtag (4–6h)</option>
+                            <option value="full-day">Ganzer Tag</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-neutral-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+
+                    <button onclick="resetFilters()" class="p-2.5 rounded-xl bg-cardBg border border-cardBorder text-neutral-400 hover:text-champagne-300 transition-colors cursor-pointer" title="Filter zurücksetzen">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="dates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        </section>
+
+        <div id="empty-state" class="hidden text-center py-16 space-y-4 bg-cardBg/50 rounded-3xl border border-cardBorder">
+            <div class="w-16 h-16 bg-cardBorder/50 rounded-full flex items-center justify-center mx-auto text-neutral-400">
+                <i data-lucide="compass" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-medium text-neutral-200">Keine Erlebnisse gefunden</h3>
+            <p class="text-sm text-neutral-400 max-w-sm mx-auto">Passe deine Filter an oder füge ein neues Erlebnis hinzu.</p>
+            <button onclick="openEditorModal(null)" class="text-xs uppercase tracking-wider text-champagne-400 font-semibold underline underline-offset-4 hover:text-champagne-300 cursor-pointer">
+                + Neues Erlebnis erstellen
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Detail Modal -->
+    <div id="date-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 hidden">
+        <div onclick="closeModal()" class="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity cursor-pointer"></div>
+
+        <div class="relative bg-cardBg border border-champagne-500/30 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl text-neutral-200 z-10 flex flex-col">
+            <div class="relative h-48 sm:h-56 w-full bg-neutral-800 overflow-hidden rounded-t-3xl">
+                <img id="modal-img" src="" alt="Date background" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-cardBg via-cardBg/40 to-transparent"></div>
+                
+                <button onclick="closeModal()" class="absolute top-4 right-4 bg-black/60 hover:bg-black text-white p-2.5 rounded-full border border-white/10 transition-colors backdrop-blur-sm cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+
+                <div class="absolute bottom-4 left-6 right-6">
+                    <span id="modal-category-badge" class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-champagne-500 text-black mb-2">Category</span>
+                    <h3 id="modal-title" class="font-serif text-2xl sm:text-3xl font-semibold text-neutral-100">Date Title</h3>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6 flex-grow">
+                <div class="grid grid-cols-3 gap-4 p-4 rounded-2xl bg-darkBg/60 border border-cardBorder text-center">
+                    <div>
+                        <span class="block text-xs text-neutral-400 uppercase tracking-wider">ca. Budget</span>
+                        <span id="modal-budget" class="font-semibold text-champagne-300 text-base sm:text-lg">CHF 0.-</span>
+                    </div>
+                    <div class="border-x border-cardBorder">
+                        <span class="block text-xs text-neutral-400 uppercase tracking-wider">Dauer</span>
+                        <span id="modal-duration" class="font-semibold text-neutral-200 text-sm sm:text-base">0 Hours</span>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-neutral-400 uppercase tracking-wider">Vibe</span>
+                        <span id="modal-vibe" class="font-semibold text-neutral-200 text-sm sm:text-base">Cozy</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs uppercase tracking-widest text-champagne-400 font-semibold mb-2">Das Konzept</h4>
+                    <p id="modal-description" class="text-neutral-300 leading-relaxed font-light">Description paragraph goes here...</p>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="text-xs uppercase tracking-widest text-champagne-400 font-semibold">Ablauf</h4>
+                    <div id="modal-itinerary" class="space-y-3 border-l-2 border-champagne-500/30 pl-4 py-1"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <div class="p-4 rounded-xl bg-darkBg/40 border border-cardBorder space-y-1">
+                        <div class="flex items-center space-x-2 text-champagne-400 text-xs font-semibold uppercase tracking-wider">
+                            <i data-lucide="music" class="w-4 h-4"></i>
+                            <span>Musik-Vibe</span>
+                        </div>
+                        <p id="modal-playlist" class="text-sm text-neutral-300 font-medium">-</p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-darkBg/40 border border-cardBorder space-y-1">
+                        <div class="flex items-center space-x-2 text-amberAccent text-xs font-semibold uppercase tracking-wider">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>Vorbereitung</span>
+                        </div>
+                        <p id="modal-prep" class="text-sm text-neutral-300 font-medium">-</p>
+                    </div>
+                </div>
+
+                <!-- Erinnerungen Sektion (nur wenn eingelöst) -->
+                <div id="modal-memories-section" class="hidden pt-6 border-t border-champagne-500/30 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2 text-champagne-300">
+                            <i data-lucide="camera" class="w-4 h-4 text-champagne-400"></i>
+                            <h4 class="text-xs uppercase tracking-widest font-semibold">Unsere Erinnerungen</h4>
+                        </div>
+                        <span id="memory-saved-indicator" class="text-xs text-emerald-400 opacity-0 transition-opacity duration-300 flex items-center space-x-1">
+                            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            <span>Gespeichert</span>
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-neutral-400 mb-1">Datum des Erlebnisses</label>
+                            <input type="date" id="memory-date" class="w-full bg-darkBg border border-cardBorder rounded-xl px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-champagne-400">
+                        </div>
+                        <div class="flex items-end">
+                            <label class="w-full flex items-center justify-center space-x-2 bg-darkBg hover:bg-cardBorder/60 border border-dashed border-champagne-500/40 hover:border-champagne-400 rounded-xl px-4 py-2 text-sm text-champagne-300 cursor-pointer transition-colors">
+                                <i data-lucide="image-plus" class="w-4 h-4"></i>
+                                <span>Fotos hochladen</span>
+                                <input type="file" id="memory-photo-input" accept="image/*" multiple class="hidden" onchange="handleMemoryPhotosUpload(event)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-neutral-400 mb-1">Notizen & Highlights</label>
+                        <textarea id="memory-text" rows="3" class="w-full bg-darkBg border border-cardBorder rounded-xl px-4 py-2.5 text-sm text-neutral-100 focus:outline-none focus:border-champagne-400" placeholder="Wie war es? Was war dein Lieblingsmoment, ein Insider-Witz oder was haben wir gegessen?"></textarea>
+                    </div>
+
+                    <div id="memory-photos-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+                    <div class="flex justify-end">
+                        <button type="button" onclick="saveCurrentMemory()" class="px-4 py-2 rounded-xl bg-champagne-500/20 hover:bg-champagne-500/30 border border-champagne-500/40 text-champagne-300 text-xs font-semibold flex items-center space-x-1.5 transition-all cursor-pointer">
+                            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                            <span>Erinnerung speichern</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 border-t border-cardBorder bg-darkBg/50 rounded-b-3xl flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center space-x-2">
+                    <button onclick="editCurrentDate()" class="px-4 py-2.5 rounded-xl border border-champagne-500/40 hover:bg-champagne-500/10 text-champagne-300 text-xs font-semibold flex items-center space-x-1.5 transition-all cursor-pointer">
+                        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                        <span>Bearbeiten</span>
+                    </button>
+                    <button onclick="deleteCurrentDate()" class="px-3 py-2.5 rounded-xl border border-red-500/30 hover:bg-red-500/10 text-red-400 text-xs font-semibold flex items-center space-x-1 transition-all cursor-pointer">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+                <button id="modal-redeem-btn" onclick="toggleRedeemCurrentDate()" class="px-6 py-3 rounded-xl font-semibold text-sm transition-all shadow-lg flex items-center space-x-2 bg-champagne-500 hover:bg-champagne-400 text-black cursor-pointer">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Erlebnis einlösen</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox Modal für Erinnerungsfotos -->
+    <div id="lightbox-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md hidden" onclick="closeLightbox()">
+        <button onclick="closeLightbox()" class="absolute top-6 right-6 bg-black/70 hover:bg-black text-white p-3 rounded-full border border-white/15 cursor-pointer">
+            <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+        <img id="lightbox-img" src="" alt="Vollbild Erinnerung" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" onclick="event.stopPropagation()">
+    </div>
+
+    <!-- Editor Modal -->
+    <div id="editor-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 hidden">
+        <div onclick="closeEditorModal()" class="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity cursor-pointer"></div>
+
+        <div class="relative bg-cardBg border border-champagne-500/30 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl text-neutral-200 z-10 flex flex-col">
+            <div class="p-6 border-b border-cardBorder flex items-center justify-between">
+                <h3 id="editor-modal-title" class="font-serif text-xl font-semibold text-champagne-300">Neues Erlebnis erstellen</h3>
+                <button onclick="closeEditorModal()" class="text-neutral-400 hover:text-white p-2 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="experience-form" onsubmit="saveExperience(event)" class="p-6 space-y-4 flex-grow">
+                <input type="hidden" id="edit-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-neutral-400 mb-1">Titel</label>
+                        <input type="text" id="edit-title" required class="w-full bg-darkBg border border-cardBorder rounded-xl px-4 py-2.5 text-sm text-neutral-100 focus:outline-none focus:border-champagne-400" placeholder="z.B. Sunset Weintasting">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-neutral-400 mb-1">Kategorie</label>
+                        <select id="edit-category" class="w-full bg-darkBg border border-cardBorder rounded-xl px-4 py-2.5 text-sm text-neutral-100 focus:outline-none focus:border-champagne-400 cursor-pointer">
+                            <option value="culinary">Kulinarik & Tasting</option>
+                            <option value="outdoor">Outdoor & Abenteuer</option>
+                            <option value="cozy">Kreativ & Gemütlich</option>
+                            <option value="travel">Weltreise</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-neutral-400 mb-1">Dauer-Kategorie</label>
+                        <select id="edit-duration-category" class="w-full bg-darkBg border border-cardBorder rounded-xl px-4 py-2.5 text-sm text-neutral-100 focus:outline-none focus:border-champagne-400 cursor-pointer">
+                            <option value="quick">Kurz (1–3h)</option>
+                            <option value="half-day">Halbtag (4–6h)</option>
+                            <option value="full-day">Ganzer Tag</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-neutral-400 mb-1">Dauer (Text)</label>
+                        <input type="text" id="edit-duration" required class="w-full bg-darkBg border border-cardBorder rounded-xl px-4 py-2.5 text-sm text-neutral-100 focus:outline-none focus:border-champagne-400" placeholder="z.B. 3 Stunden">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-neutral-400 mb-1">Budget (CHF)</label>
+                        <input type="number" id="edit-cost" required min="0" class="w-full bg-darkBg border border-cardBorder rounded-xl px-4 py-2.5 text-sm text-neutral-100 focus:outline-none focus:border-champagne-400" placeholder="45">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-neutral-400 mb-1">Vibe / Stimmung</label>
+                        <input type="text" id="edit-vibe" required class="w-full bg-darkBg border border-cardBorder rounded-xl px-4 py-2.5 text-sm text-neutral-100 focus:outline-none focus:border-champagne-400" placeholder="z.B. Entspannt & Romantisch">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-neutral-400 mb-1">Bild-URL (Unsplash o.ä.)</label>
+                        <input type="url" id="edit-image" required class="w-full bg-darkBg border border-cardBorder rounded-xl px-4 py-2.5 text-sm text-neutral-100 focus:outline-none focus:border-champagne-400" placeholder="https://images.unsplash.com/...">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-neutral-400 mb-1">Kurzbeschreibung (Teaser)</label>
+                    <input type="text" id="edit-summary" required class="w-full bg-darkBg border border-cardBorder rounded-xl px-4 py-2.5 text-sm text-neutral-100 focus:outline-none focus:border-champagne-400" placeholder="Ein kurzer Satz als Zusammenfassung...">
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-neutral-400 mb-1">Ausführliche Beschreibung</label>
+                    <textarea id="edit-description" rows="3" required class="w-full bg-darkBg border border-cardBorder rounded-xl px-4 py-2.5 text-sm text-neutral-100 focus:outline-none focus:border-champagne-400" placeholder="Was genau machen wir bei diesem Erlebnis?"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-neutral-400 mb-1">Ablauf (Schritte, mit Komma getrennt)</label>
+                    <input type="text" id="edit-itinerary" required class="w-full bg-darkBg border border-cardBorder rounded-xl px-4 py-2.5 text-sm text-neutral-100 focus:outline-none focus:border-champagne-400" placeholder="Schritt 1: Anreise, Schritt 2: Geniessen, Schritt 3: Ausklang">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-neutral-400 mb-1">Musik-Vibe</label>
+                        <input type="text" id="edit-playlist" class="w-full bg-darkBg border border-cardBorder rounded-xl px-4 py-2.5 text-sm text-neutral-100 focus:outline-none focus:border-champagne-400" placeholder="z.B. Jazz & Soul">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-neutral-400 mb-1">Vorbereitung (Aufgabe)</label>
+                        <input type="text" id="edit-prep" class="w-full bg-darkBg border border-cardBorder rounded-xl px-4 py-2.5 text-sm text-neutral-100 focus:outline-none focus:border-champagne-400" placeholder="z.B. Wein kaufen, Gläser bereitstellen">
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-cardBorder flex justify-end space-x-3">
+                    <button type="button" onclick="closeEditorModal()" class="px-5 py-2.5 rounded-xl border border-cardBorder text-neutral-400 hover:text-white text-sm cursor-pointer">Abbrechen</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-champagne-500 hover:bg-champagne-400 text-black font-semibold text-sm transition-all cursor-pointer">Speichern</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="border-t border-cardBorder py-8 mt-12 text-center text-xs text-neutral-500 space-y-2">
+        <p>Made with love & code • Powered by your Birthday Experience Fund</p>
+        <button type="button" onclick="resetToDefaults()" class="text-[11px] text-neutral-500 hover:text-neutral-300 underline underline-offset-2 cursor-pointer">
+            Auf Standard-Erlebnisse zurücksetzen
+        </button>
+    </footer>
+
+    <script>
+        const TOTAL_BUDGET = 300;
+        const STORAGE_KEY_EXP = 'birthday_experiences_list_de';
+        const STORAGE_KEY_CLAIMED = 'birthday_claimed_dates_de';
+        const STORAGE_KEY_DELETED = 'birthday_deleted_default_ids_de';
+        const STORAGE_KEY_CUSTOM = 'birthday_custom_experiences_de';
+        const STORAGE_KEY_MEMORIES = 'birthday_experience_memories_de';
+
+        const CATEGORY_LABELS = {
+            culinary: 'Kulinarik & Tasting',
+            outdoor: 'Outdoor & Abenteuer',
+            cozy: 'Kreativ & Gemütlich',
+            travel: 'Weltreise'
+        };
+
+        const DEFAULT_EXPERIENCES = [
+            {
+                        "id": "date-1795437924013",
+                        "title": "Tempelbesuch in Kambodscha",
+                        "category": "travel",
+                        "categoryLabel": "Weltreise",
+                        "durationCategory": "full-day",
+                        "duration": "8 Stunden",
+                        "cost": 80,
+                        "vibe": "Erstaunlich & Mystisch",
+                        "image": "https://voyagefox.net/wp-content/uploads/2021/02/ta-prohm-angkor-wat-visit..jpg",
+                        "summary": "Tempelbesichtigung in der Natur",
+                        "description": "Wir schauen uns Angkor Wat an",
+                        "itinerary": [
+                                    "Schritt 1: Anreise nach Siem Reap",
+                                    "Schritt 2: Ticket kaufen",
+                                    "Schritt 3: Staunen"
+                        ],
+                        "playlist": "",
+                        "prep": ""
+            },
+            {
+                        "id": "date-1795437473171",
+                        "title": "Immersives Museum in Japan",
+                        "category": "travel",
+                        "categoryLabel": "Weltreise",
+                        "durationCategory": "quick",
+                        "duration": "3 Stunden",
+                        "cost": 50,
+                        "vibe": "Mysteriös & Immersiv",
+                        "image": "https://res-2.cloudinary.com/jnto/image/upload/w_2064,h_1300,c_fill,f_auto,fl_lossy,q_auto/v1709107973/tokyo/Tokyo_s2023_ID2_1",
+                        "summary": "ähnlich wie das in Berlin aber grösser",
+                        "description": "Immersives Museum mit interaktiven Elementen, weniger informativ wie Stapferhaus aber dafür visuell immersiver",
+                        "itinerary": [
+                                    "Schritt 1: Tickets kaufen",
+                                    "Schritt 2: staunen"
+                        ],
+                        "playlist": "",
+                        "prep": ""
+            },
+            {
+                        "id": "date-1795428950080",
+                        "title": "Street Food Battle",
+                        "category": "travel",
+                        "categoryLabel": "Weltreise",
+                        "durationCategory": "quick",
+                        "duration": "1 Stunde",
+                        "cost": 40,
+                        "vibe": "Challenging & Lecker",
+                        "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTUkFkUmjdrHLgQXsdCUGXixJ53v0w7VynXF02zcyoRkPrGVJp1TM3k0EEV&s=10",
+                        "summary": "in Korea/Südamerika/Japan etc.",
+                        "description": "Jeder bekommt 20.- und sucht sich drei Streetfood-Kleinigkeiten aus (Vorspeise, Hauptgang, Dessert/Snack). Dann essen wir alles und der Sieger darf das nächste Restaurant bestimmen.",
+                        "itinerary": [
+                                    "Schritt 1: Essen aussuchen",
+                                    "Schritt 2: Essen",
+                                    "Schritt 3: gewinnen"
+                        ],
+                        "playlist": "",
+                        "prep": ""
+            },
+            {
+                        "id": "date-1795428479219",
+                        "title": "Rooftop drinks in asiatischer Metropole",
+                        "category": "travel",
+                        "categoryLabel": "Weltreise",
+                        "durationCategory": "quick",
+                        "duration": "2 Stunden",
+                        "cost": 30,
+                        "vibe": "Entspannt & Chic",
+                        "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTw8wio5KchFHwV7edPnJo9BEHVImligoexQfhRnMNe-yYSkGFgJCY5vnY&s=10",
+                        "summary": "zum Beispiel in Kuala Lumpur",
+                        "description": "Fancy (neuen) Drink probieren und gute Gespräche führen.",
+                        "itinerary": [
+                                    "Schritt 1: Bar aussuchen",
+                                    "Schritt 2: Drink aussuchen",
+                                    "Schritt 3: geniessen"
+                        ],
+                        "playlist": "",
+                        "prep": ""
+            },
+            {
+                        "id": "date-1795428284512",
+                        "title": "Exotic fruit tasting in Südamerika",
+                        "category": "travel",
+                        "categoryLabel": "Weltreise",
+                        "durationCategory": "quick",
+                        "duration": "2 Stunden",
+                        "cost": 50,
+                        "vibe": "Neu & Lecker",
+                        "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTpbP9VtM96wA9-daqXpMdTJhwG6r6v9kkxSA5dIwhlgpQpfeVHpOaq0Ouf&s=10",
+                        "summary": "mehr für mich als für dich",
+                        "description": "Wir machen ein kurzes Frucht tasting in Südamerika",
+                        "itinerary": [
+                                    "Schritt 1: Anreise",
+                                    "Schritt 2: Probieren"
+                        ],
+                        "playlist": "",
+                        "prep": ""
+            },
+            {
+                        "id": "date-1795428054207",
+                        "title": "Aqua & Farina und Badminton",
+                        "category": "culinary",
+                        "categoryLabel": "Kulinarik & Tasting",
+                        "durationCategory": "quick",
+                        "duration": "2 Stunden",
+                        "cost": 45,
+                        "vibe": "Lecker & Sportlich",
+                        "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2d/d2/0b/e6/die-grotte.jpg?w=500&h=-1&s=1",
+                        "summary": "geklaut von Anja",
+                        "description": "Wir gehen vor dem Badminton am Freitag ins Aqua & Farina und essen Pizza",
+                        "itinerary": [
+                                    "Schritt 1: Pizza",
+                                    "Schritt 2: Tätsch"
+                        ],
+                        "playlist": "",
+                        "prep": "Tisch reservieren"
+            },
+            {
+                        "id": "date-1795427921579",
+                        "title": "Sushikurs in Japan",
+                        "category": "travel",
+                        "categoryLabel": "Weltreise",
+                        "durationCategory": "quick",
+                        "duration": "ca. 3 Stunden",
+                        "cost": 80,
+                        "vibe": "Kulinarisch & Lecker",
+                        "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSX7l9_WzpNURZmhHnw_ZDZfN_lvehXK5j-KMQVbjh_OegMVGroIr06qYM&s=10",
+                        "summary": "Sushi machen",
+                        "description": "Wir machen einen Sushi (oder auch einen anderen Kochkurs) in Japan",
+                        "itinerary": [
+                                    "Schritt 1: Kochen",
+                                    "Schritt 2: Essen"
+                        ],
+                        "playlist": "",
+                        "prep": "Kurs buchen"
+            },
+            {
+                        "id": "date-1795167934172",
+                        "title": "Road trip auf Hawaii",
+                        "category": "travel",
+                        "categoryLabel": "Weltreise",
+                        "durationCategory": "half-day",
+                        "duration": "5 Stunden",
+                        "cost": 100,
+                        "vibe": "Abenteuerlich & Faszinierend",
+                        "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRAQ8_TRCQendE-kRu5sOn0A5hexvWGg00Z5qgDJhNhC87O-q7YnSnjCK69&s=10",
+                        "summary": "Road to Hana",
+                        "description": "Wir machen einen kurzen Roadtrip auf Maui auf der bekannten Road to Hana.",
+                        "itinerary": [
+                                    "Schritt 1: Anreise nach Maui",
+                                    "Schritt 2:Auto mieten",
+                                    "Schritt 3: Fahren"
+                        ],
+                        "playlist": "",
+                        "prep": "Auto mieten"
+            },
+            {
+                        "id": "date-1795166651922",
+                        "title": "Kambly Erlebnis",
+                        "category": "culinary",
+                        "categoryLabel": "Kulinarik & Tasting",
+                        "durationCategory": "quick",
+                        "duration": "3 Stunden",
+                        "cost": 0,
+                        "vibe": "Lecker & Informativ",
+                        "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpgjvl-mEBCWeF9DjNygig1nvoq3qb_SUrO3pkP1LtOMNCmBvKAXFKj4Sm&s=10",
+                        "summary": "Kambly Erlebniswelt",
+                        "description": "Kambly Guetzli essen und Fabrik anschauen",
+                        "itinerary": [
+                                    "Schritt 1: Anreise",
+                                    "Schritt 2: Guetzli essen",
+                                    "Schritt 3: ??"
+                        ],
+                        "playlist": "",
+                        "prep": "Auto organisieren"
+            },
+            {
+                        "id": "date-1795165995506",
+                        "title": "Escape room",
+                        "category": "cozy",
+                        "categoryLabel": "Kreativ & Gemütlich",
+                        "durationCategory": "quick",
+                        "duration": "1 h ",
+                        "cost": 70,
+                        "vibe": "Rätselhaft & Mysteriös",
+                        "image": "https://zuerich.theescape.ch/wp-content/uploads/2020/07/fulllogo.png",
+                        "summary": "Escape room",
+                        "description": "Wir machen einen Escape room deiner Wahl, evtl. mit Begleitung.",
+                        "itinerary": [
+                                    "Schritt 1: Anreise",
+                                    "Schritt 2: Rätsel lösen",
+                                    "Schritt 3: Entkommen"
+                        ],
+                        "playlist": "",
+                        "prep": "Escape room aussuchen"
+            },
+            {
+                        "id": "date-1794830987047",
+                        "title": "Salar de Uyuni",
+                        "category": "travel",
+                        "categoryLabel": "Weltreise",
+                        "durationCategory": "full-day",
+                        "duration": "ca. 10 Stunden",
+                        "cost": 150,
+                        "vibe": "Schön & Faszinierend",
+                        "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3-4-2vdNQE2zzxzydt4fILshs7hWYYMPYIFDFMQnR54mzBSVei2AHbDc&s=10",
+                        "summary": "Tagestrip in die Salzpfanne in Bolivien",
+                        "description": "Wir machen einen Tagestrip in die grösste Salzpfanne der Welt.",
+                        "itinerary": [
+                                    "Schritt 1: nach Bolivien reisen",
+                                    "Schritt 2: Trip aussuchen",
+                                    "Schritt 3: Salz sammeln"
+                        ],
+                        "playlist": "",
+                        "prep": ""
+            },
+            {
+                        "id": "date-1794830799090",
+                        "title": "Track me down - Switzerland",
+                        "category": "outdoor",
+                        "categoryLabel": "Outdoor & Abenteuer",
+                        "durationCategory": "full-day",
+                        "duration": "kommt darauf an ",
+                        "cost": 50,
+                        "vibe": "Lustig & Rätselhaft",
+                        "image": "https://images.justwatch.com/poster/354959076/s718/track-me-down.jpg",
+                        "summary": "wie in der Youtube Serie",
+                        "description": "Du bekommst Hinweise wo ich mich in der Schweiz verstecke und bis 20:00 Zeit um mich zu finden. (+Budget von 50.-)",
+                        "itinerary": [
+                                    "Schritt 1: ich verstecke mich",
+                                    "Schritt 2: du bekommst Hinweise",
+                                    "Schritt 3: du findest mich (vielleicht?)"
+                        ],
+                        "playlist": "",
+                        "prep": "ich plane Hinweise, Versteck etc."
+            },
+            {
+                        "id": "date-1794581301778",
+                        "title": "Sole Uno + Sushi",
+                        "category": "culinary",
+                        "categoryLabel": "Kulinarik & Tasting",
+                        "durationCategory": "half-day",
+                        "duration": "4 Stunden",
+                        "cost": 90,
+                        "vibe": "Entspannt & Lecker",
+                        "image": "https://www.soleuno.ch/fileadmin/_processed_/e/c/csm_BRAG_Aussenbecken_abends_eb840bb8f0.jpg",
+                        "summary": "SPA + Sushi",
+                        "description": "Wie sonst auch immer",
+                        "itinerary": [
+                                    "Schritt 1: Auto organisieren",
+                                    "Schritt 2: Baden",
+                                    "Schritt 3: Sushi essen"
+                        ],
+                        "playlist": "",
+                        "prep": "Auto organisieren, Tisch reservieren"
+            },
+            {
+                        "id": "date-1794581138618",
+                        "title": "Höhlen erkunden in Vietnam",
+                        "category": "travel",
+                        "categoryLabel": "Weltreise",
+                        "durationCategory": "full-day",
+                        "duration": "10 Stunden",
+                        "cost": 80,
+                        "vibe": "Abenteuerlich & Mysteriös",
+                        "image": "https://vietnamdiscovery.com/wp-content/uploads/2019/11/Phong-Nha-Cave.jpg",
+                        "summary": "mysteriöse Höhlen",
+                        "description": "Phong Nha-Kẻ Bàng National Park",
+                        "itinerary": [
+                                    "Schritt 1: Tour auswählen",
+                                    "Schritt 2: staunen"
+                        ],
+                        "playlist": "",
+                        "prep": ""
+            },
+            {
+                        "id": "date-1794580876116",
+                        "title": "Safari in Afrika",
+                        "category": "travel",
+                        "categoryLabel": "Weltreise",
+                        "durationCategory": "full-day",
+                        "duration": "10 Stunden",
+                        "cost": 100,
+                        "vibe": "Abenteuerlich & hoffentlich ohne Durchfall",
+                        "image": "https://cdn.getyourguide.com/image/format=avif%2Cfit=cover%2Cgravity=auto%2Cquality=60/dam/iStock-2111967560-MOBILE-HEADER.jpg",
+                        "summary": "Safari ",
+                        "description": "In Madagaskar oder Tanzania oder sonst wo",
+                        "itinerary": [
+                                    "Schritt 1: Anreise",
+                                    "Schritt 2: nicht krank werden",
+                                    "Schritt 3: Tiere bestaunen"
+                        ],
+                        "playlist": "",
+                        "prep": "Tickets kaufen"
+            },
+            {
+                        "id": "date-1794580681989",
+                        "title": "Nara Reh Park",
+                        "category": "travel",
+                        "categoryLabel": "Weltreise",
+                        "durationCategory": "quick",
+                        "duration": "3 Stunden",
+                        "cost": 40,
+                        "vibe": "Lustig & Cute",
+                        "image": "https://static.wixstatic.com/media/d04717_408d177fa8c74e62b74e91f29ea40c9d~mv2.jpg/v1/fill/w_2500,h_2000,al_c/d04717_408d177fa8c74e62b74e91f29ea40c9d~mv2.jpg",
+                        "summary": "Tiere streicheln",
+                        "description": "Wir gehen nach Nara in Japan und streicheln Rehe.",
+                        "itinerary": [
+                                    "Schritt 1: Anreise",
+                                    "Schritt 2: streicheln"
+                        ],
+                        "playlist": "",
+                        "prep": "ÖV-Tickets kaufen"
+            },
+            {
+                        "id": "date-1794580364385",
+                        "title": "24 Stunden SPA in China",
+                        "category": "travel",
+                        "categoryLabel": "Weltreise",
+                        "durationCategory": "full-day",
+                        "duration": "24 Stunden",
+                        "cost": 80,
+                        "vibe": "Entspannt & Romantisch",
+                        "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS4xSVWUc3lk6ipLQSwc3ff4tcq07OjvgajfxXvRrsisLgL8JJN-rqVecul&s=10",
+                        "summary": "Spa day in China",
+                        "description": "Entspannen, geniessen, chillen",
+                        "itinerary": [
+                                    "Schritt 1: entspannen",
+                                    "Schritt 2: geniessen",
+                                    "Schritt 3: chillen"
+                        ],
+                        "playlist": "",
+                        "prep": ""
+            },
+            {
+                        "id": "date-1794580190397",
+                        "title": "Insel Trip in den Phillippinen",
+                        "category": "travel",
+                        "categoryLabel": "Weltreise",
+                        "durationCategory": "full-day",
+                        "duration": "?",
+                        "cost": 100,
+                        "vibe": "Aufregend & Neu",
+                        "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRFdf3WiyYKulj1pgUhUyCSswCJa7M2ErxK0JfOQKGdEvMSsQ1ASkc2kHk&s=10",
+                        "summary": "Ein Bootstrip in den Phillippinen auf eine schöne Insel",
+                        "description": "Welche Route oder Insel genau, entscheiden wir gemeinsam.",
+                        "itinerary": [
+                                    "Schritt 1: Anreise",
+                                    "Schritt 2: Strandtag",
+                                    "Schritt 3: Rückreise"
+                        ],
+                        "playlist": "",
+                        "prep": "Insel /Trip aussuchen"
+            },
+            {
+                        "id": "date-1794493450151",
+                        "title": "Fine dining auf der Weltreise",
+                        "category": "travel",
+                        "categoryLabel": "Weltreise",
+                        "durationCategory": "quick",
+                        "duration": "2 Stunden",
+                        "cost": 50,
+                        "vibe": "kulinarisch, entspannt",
+                        "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/18/e9/3b/29/koma-main-dining-room.jpg?w=1200&s=1",
+                        "summary": "Für unser erstes fine dining auf der Weltreise",
+                        "description": "Wir gönnen uns mal etwas mehr als Pad Thai und Fried Rice für 3.-",
+                        "itinerary": [
+                                    "Schritt 1: Restaurant aussuchen",
+                                    "Schritt 2: geniessen",
+                                    "Schritt 3: ???"
+                        ],
+                        "playlist": "Asiatisch, Südamerikanisch, Afrikanisch?",
+                        "prep": "keine Vorbereitung"
+            },
+            {
+                        "id": "date-1",
+                        "title": "Das blinde Genuss-Duell",
+                        "category": "culinary",
+                        "categoryLabel": "Kulinarik & Tasting",
+                        "durationCategory": "quick",
+                        "duration": "2 Stunden",
+                        "cost": 35,
+                        "vibe": "Spassig & Spielerisch",
+                        "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80",
+                        "summary": "Ein blindes Gourmet-Turnier, um den ultimativen Lieblings-Snack zu küren.",
+                        "description": "Wir besorgen 5 verschiedene hochwertige Variationen eines Lieblingsartikels (edle dunkle Schokoladen, Wein oder Käsesorten etc.). Ausgestattet mit Bewertungsbögen testen wir blind auf Geschmack und Textur.",
+                        "itinerary": [
+                                    "Phase 1: Vorbereitung der Blindverkostung, Scorecards und Augenbinden.",
+                                    "Phase 2: Runden 1 bis 5 probieren und geheime Notizen machen.",
+                                    "Phase 3: Auflösung, Sieger küren und den Rest geniessen!"
+                        ],
+                        "playlist": "Entspannte Japan Lo-Fi & Jazz Hop",
+                        "prep": "Ich besorge alle Testartikel, Augenbinden und gedruckte Scorecards."
+            },
+            {
+                        "id": "date-3",
+                        "title": "Heimisches Cocktail-Labor",
+                        "category": "culinary",
+                        "categoryLabel": "Kulinarik & Tasting",
+                        "durationCategory": "quick",
+                        "duration": "2.5 Stunden",
+                        "cost": 40,
+                        "vibe": "Kreativ & Gemütlich",
+                        "image": "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80",
+                        "summary": "Drei komplexe handgemachte Cocktails oder Mocktails von Grund auf mixen.",
+                        "description": "Wir verwandeln unsere Küche in eine High-End-Bar und mixen drei Cocktails mit speziellen Zutaten",
+                        "itinerary": [
+                                    "Runde 1: Der Spritzige/Fruchige-Aperitif.",
+                                    "Runde 2: Der Haupt-Signature-Drink gemeinsam kreiert.",
+                                    "Runde 3: Dessert-Cocktail mit süssen Aromen."
+                        ],
+                        "playlist": "60er Französischer Pop & Lounge Jazz",
+                        "prep": "Ich besorge Spirituosen und frische Zutaten."
+            },
+            {
+                        "id": "date-5",
+                        "title": "Bouldern & Burger",
+                        "category": "outdoor",
+                        "categoryLabel": "Outdoor & Abenteuer",
+                        "durationCategory": "half-day",
+                        "duration": "3.5 Stunden",
+                        "cost": 50,
+                        "vibe": "Aktiv & Energisch",
+                        "image": "https://images.unsplash.com/photo-1522163182402-834f871fd851?auto=format&fit=crop&w=800&q=80",
+                        "summary": "Eine Boulder-Session in der Halle gefolgt von (Vegi-)Burgern.",
+                        "description": "Gemeinsam in Baden oder Basel Routen knacken in der Kletterhalle und anschliessend gemütlich Burger essen.",
+                        "itinerary": [
+                                    "17:00 — Aufwärmen und Bouldern.",
+                                    "19:00 — Abkühlen",
+                                    "dehnen und frisch machen.",
+                                    "19:30 — Ab ins gemütliche Lokal für Burger und Getränke."
+                        ],
+                        "playlist": "Upbeat Indie Rock & Alternative",
+                        "prep": "Ich organisiere Eintritt und das Restaurant."
+            },
+            {
+                        "id": "date-6",
+                        "title": "Kino & Drinks",
+                        "category": "culinary",
+                        "categoryLabel": "Kulinarik & Tasting",
+                        "durationCategory": "quick",
+                        "duration": "3.5 Stunden",
+                        "cost": 35,
+                        "vibe": "Eintauchen & Entspannen",
+                        "image": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=800&q=80",
+                        "summary": "Film schauen und Fancy Drink geniessen",
+                        "description": "Wir schauen den neuen Avengers Film und geniessen danach einen fancy Drink",
+                        "itinerary": [
+                                    "19:30 — Zuhause los",
+                                    "20:15 — Filmstart",
+                                    "22:30 — Drink im Oscar One oder sonst wo"
+                        ],
+                        "playlist": "Welt-Cinematic Soundtracks",
+                        "prep": "Ich organisere die Tickets, du wählst die Bar"
+            },
+            {
+                        "id": "date-7",
+                        "title": "Stapferhuus & Kaffee",
+                        "category": "cozy",
+                        "categoryLabel": "Kreativ & Gemütlich",
+                        "durationCategory": "half-day",
+                        "duration": "4 Stunden",
+                        "cost": 25,
+                        "vibe": "Inspirierend & Chillig",
+                        "image": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=800&q=80",
+                        "summary": "Stapferhaus anschauen, guten Kaffee trinken.",
+                        "description": "Die neue Ausstellung im Stapferhaus anschauen, kombiniert mit einem guten Kaffee.",
+                        "itinerary": [
+                                    "15:00 — Kaffeestopp: Kleines Feines / Nicholina etc.",
+                                    "16:00 — Besuch Stapferhuus",
+                                    "18:30 — Snack oder Dürüm für Zuhause"
+                        ],
+                        "playlist": "Was immer im Stapferhaus für Musik läuft",
+                        "prep": "Ich plane die Route und Öffnungszeiten."
+            }
+        ];
+
+        let dateExperiences = [];
+        let claimedIds = new Set();
+        let deletedDefaultIds = new Set();
+        let memoriesById = {}; // { [id]: { date: 'YYYY-MM-DD', text: '...', photos: ['data:image/...'] } }
+        let currentTab = 'available';
+        let selectedDateId = null;
+
+        function mergeWithDefaults(storedList, deletedDefaults, storedCustomList) {
+            const deletedSet = new Set(deletedDefaults);
+            const storedById = new Map();
+            if (Array.isArray(storedList)) {
+                storedList.forEach(item => {
+                    if (item && item.id) storedById.set(item.id, item);
+                });
+            }
+            if (Array.isArray(storedCustomList)) {
+                storedCustomList.forEach(item => {
+                    if (item && item.id && !storedById.has(item.id)) {
+                        storedById.set(item.id, item);
+                    }
+                });
+            }
+
+            const defaultIds = new Set(DEFAULT_EXPERIENCES.map(d => d.id));
+            const merged = [];
+
+            const customSource = Array.isArray(storedCustomList) && storedCustomList.length > 0
+                ? storedCustomList
+                : Array.isArray(storedList) ? storedList : [];
+
+            const seenCustomIds = new Set();
+            customSource.forEach(item => {
+                if (item && item.id && !defaultIds.has(item.id) && !seenCustomIds.has(item.id)) {
+                    seenCustomIds.add(item.id);
+                    merged.push(storedById.get(item.id) || item);
+                }
+            });
+
+            DEFAULT_EXPERIENCES.forEach(defItem => {
+                if (deletedSet.has(defItem.id)) return;
+                merged.push(storedById.has(defItem.id) ? storedById.get(defItem.id) : { ...defItem });
+            });
+
+            return merged;
+        }
+
+        function initStore() {
+            let storedExp = null;
+            try {
+                const rawExp = localStorage.getItem(STORAGE_KEY_EXP);
+                if (rawExp) storedExp = JSON.parse(rawExp);
+            } catch (e) {
+                storedExp = null;
+            }
+
+            let storedCustom = [];
+            try {
+                const rawCustom = localStorage.getItem(STORAGE_KEY_CUSTOM);
+                if (rawCustom) storedCustom = JSON.parse(rawCustom);
+            } catch (e) {
+                storedCustom = [];
+            }
+
+            try {
+                const rawDeleted = localStorage.getItem(STORAGE_KEY_DELETED);
+                if (rawDeleted) deletedDefaultIds = new Set(JSON.parse(rawDeleted));
+            } catch (e) {
+                deletedDefaultIds = new Set();
+            }
+
+            dateExperiences = (storedExp === null && (!Array.isArray(storedCustom) || storedCustom.length === 0))
+                ? DEFAULT_EXPERIENCES.map(d => ({ ...d }))
+                : mergeWithDefaults(storedExp, deletedDefaultIds, storedCustom);
+
+            try {
+                const rawClaimed = localStorage.getItem(STORAGE_KEY_CLAIMED);
+                if (rawClaimed) claimedIds = new Set(JSON.parse(rawClaimed));
+            } catch (e) {
+                claimedIds = new Set();
+            }
+
+            try {
+                const rawMemories = localStorage.getItem(STORAGE_KEY_MEMORIES);
+                if (rawMemories) memoriesById = JSON.parse(rawMemories) || {};
+            } catch (e) {
+                memoriesById = {};
+            }
+
+            saveToStorage();
+        }
+
+        function saveToStorage() {
+            const defaultIds = new Set(DEFAULT_EXPERIENCES.map(d => d.id));
+            const customExperiences = dateExperiences.filter(d => d && d.id && !defaultIds.has(d.id));
+            try {
+                localStorage.setItem(STORAGE_KEY_EXP, JSON.stringify(dateExperiences));
+                localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(customExperiences));
+                localStorage.setItem(STORAGE_KEY_CLAIMED, JSON.stringify(Array.from(claimedIds)));
+                localStorage.setItem(STORAGE_KEY_DELETED, JSON.stringify(Array.from(deletedDefaultIds)));
+                localStorage.setItem(STORAGE_KEY_MEMORIES, JSON.stringify(memoriesById));
+            } catch (e) {
+                alert('Speicherplatz im Browser ist voll! Bitte lade weniger oder kleinere Fotos hoch oder exportiere ein JSON-Backup.');
+            }
+        }
+
+        function exportStateToJson() {
+            const defaultIds = new Set(DEFAULT_EXPERIENCES.map(d => d.id));
+            const customExperiences = dateExperiences.filter(d => d && d.id && !defaultIds.has(d.id));
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                totalBudget: TOTAL_BUDGET,
+                experiences: dateExperiences,
+                customExperiences: customExperiences,
+                claimedIds: Array.from(claimedIds),
+                deletedDefaultIds: Array.from(deletedDefaultIds),
+                memories: memoriesById
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStamp = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `date-hub-backup-${dateStamp}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function triggerImportJson() {
+            document.getElementById('json-import-input').click();
+        }
+
+        function handleImportJson(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const importedExperiences = Array.isArray(parsed)
+                        ? parsed
+                        : Array.isArray(parsed.experiences)
+                            ? parsed.experiences
+                            : null;
+
+                    if (!importedExperiences) {
+                        alert('Ungültiges JSON-Format: Keine Erlebnisse gefunden.');
+                        return;
+                    }
+
+                    dateExperiences = importedExperiences;
+                    claimedIds = new Set(Array.isArray(parsed.claimedIds) ? parsed.claimedIds : []);
+                    deletedDefaultIds = new Set(Array.isArray(parsed.deletedDefaultIds) ? parsed.deletedDefaultIds : []);
+                    memoriesById = (parsed.memories && typeof parsed.memories === 'object') ? parsed.memories : {};
+
+                    saveToStorage();
+                    renderGrid();
+                    alert('Backup erfolgreich importiert und lokal gespeichert.');
+                } catch (err) {
+                    alert('Fehler beim Lesen der JSON-Datei.');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetToDefaults() {
+            if (!confirm('Alle eigenen Änderungen, gelöschten Standard-Erlebnisse, Erinnerungen und eingelösten Dates auf den Ausgangszustand zurücksetzen?')) {
+                return;
+            }
+            deletedDefaultIds.clear();
+            claimedIds.clear();
+            memoriesById = {};
+            dateExperiences = DEFAULT_EXPERIENCES.map(d => ({ ...d }));
+            saveToStorage();
+            renderGrid();
+        }
+
+        function updateStats() {
+            const totalCount = dateExperiences.length;
+            const claimedCount = Array.from(claimedIds).filter(id => dateExperiences.some(d => d.id === id)).length;
+            const availableCount = totalCount - claimedCount;
+
+            const spent = dateExperiences
+                .filter(d => claimedIds.has(d.id))
+                .reduce((sum, d) => sum + (Number(d.cost) || 0), 0);
+            const remaining = Math.max(0, TOTAL_BUDGET - spent);
+
+            document.getElementById('budget-counter').textContent = `CHF ${remaining}.-`;
+            document.getElementById('total-count-badge').textContent = totalCount;
+            document.getElementById('redeemed-count-badge').textContent = `${claimedCount} ${claimedCount === 1 ? 'Date' : 'Dates'}`;
+            document.getElementById('available-count').textContent = availableCount;
+            document.getElementById('claimed-count').textContent = claimedCount;
+        }
+
+        function switchMainTab(tab) {
+            currentTab = tab;
+            const tabAvail = document.getElementById('tab-available');
+            const tabClaimed = document.getElementById('tab-claimed');
+
+            if (tab === 'available') {
+                tabAvail.className = 'px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 bg-champagne-500 text-black shadow-md cursor-pointer';
+                tabClaimed.className = 'px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-neutral-400 hover:text-neutral-100 cursor-pointer';
+            } else {
+                tabClaimed.className = 'px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 bg-champagne-500 text-black shadow-md cursor-pointer';
+                tabAvail.className = 'px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-neutral-400 hover:text-neutral-100 cursor-pointer';
+            }
+
+            renderGrid();
+        }
+
+        function applyFilters() {
+            renderGrid();
+        }
+
+        function resetFilters() {
+            document.getElementById('category-filter').value = 'all';
+            document.getElementById('duration-filter').value = 'all';
+            renderGrid();
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('dates-grid');
+            const emptyState = document.getElementById('empty-state');
+            const categoryVal = document.getElementById('category-filter').value;
+            const durationVal = document.getElementById('duration-filter').value;
+
+            const filtered = dateExperiences.filter(item => {
+                const isClaimed = claimedIds.has(item.id);
+                if (currentTab === 'available' && isClaimed) return false;
+                if (currentTab === 'claimed' && !isClaimed) return false;
+                if (categoryVal !== 'all' && item.category !== categoryVal) return false;
+                if (durationVal !== 'all' && item.durationCategory !== durationVal) return false;
+                return true;
+            });
+
+            updateStats();
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(item => {
+                const isClaimed = claimedIds.has(item.id);
+                const catLabel = CATEGORY_LABELS[item.category] || item.categoryLabel || item.category;
+                const memory = isClaimed ? memoriesById[item.id] : null;
+                const hasPhotos = memory && Array.isArray(memory.photos) && memory.photos.length > 0;
+                const hasText = memory && memory.text && memory.text.trim().length > 0;
+                const coverImage = hasPhotos ? memory.photos[0] : item.image;
+
+                return `
+                    <article onclick="openDateModal('${item.id}')" class="group bg-cardBg border border-cardBorder hover:border-champagne-500/40 rounded-3xl overflow-hidden shadow-lg transition-all duration-300 hover:-translate-y-1 flex flex-col cursor-pointer">
+                        <div class="relative h-48 w-full overflow-hidden bg-neutral-800">
+                            <img src="${coverImage}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=800&q=80'">
+                            <div class="absolute inset-0 bg-gradient-to-t from-cardBg via-transparent to-black/30"></div>
+                            <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-black/70 text-champagne-300 border border-champagne-500/30 backdrop-blur-sm">
+                                ${escapeHtml(catLabel)}
+                            </span>
+                            ${isClaimed ? `
+                                <div class="absolute top-3 right-3 flex items-center space-x-1.5">
+                                    ${hasPhotos ? `
+                                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/75 text-champagne-300 border border-champagne-500/40 backdrop-blur-sm flex items-center space-x-1">
+                                            <i data-lucide="camera" class="w-3 h-3"></i>
+                                            <span>${memory.photos.length}</span>
+                                        </span>
+                                    ` : ''}
+                                    <span class="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/90 text-black">
+                                        Eingelöst
+                                    </span>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="p-6 flex-grow flex flex-col justify-between space-y-4">
+                            <div class="space-y-2">
+                                <h3 class="font-serif text-xl font-semibold text-neutral-100 group-hover:text-champagne-300 transition-colors">
+                                    ${escapeHtml(item.title)}
+                                </h3>
+                                <p class="text-sm text-neutral-400 line-clamp-2 font-light">
+                                    ${escapeHtml(item.summary)}
+                                </p>
+                                ${isClaimed && (hasText || (memory && memory.date)) ? `
+                                    <div class="mt-2 p-3 rounded-xl bg-champagne-500/10 border border-champagne-500/20 space-y-1">
+                                        <div class="flex items-center justify-between text-[11px] text-champagne-400 font-semibold uppercase tracking-wider">
+                                            <span class="flex items-center space-x-1">
+                                                <i data-lucide="heart" class="w-3 h-3"></i>
+                                                <span>Erinnerung</span>
+                                            </span>
+                                            ${memory.date ? `<span>${escapeHtml(memory.date)}</span>` : ''}
+                                        </div>
+                                        ${hasText ? `<p class="text-xs text-neutral-200 line-clamp-2 italic">"${escapeHtml(memory.text)}"</p>` : ''}
+                                    </div>
+                                ` : (isClaimed ? `
+                                    <div class="mt-2 pt-1 flex items-center space-x-1.5 text-xs text-champagne-400/80">
+                                        <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                                        <span>Klicken, um Fotos & Erinnerungen hinzuzufügen</span>
+                                    </div>
+                                ` : '')}
+                            </div>
+
+                            <div class="pt-4 border-t border-cardBorder flex items-center justify-between text-xs text-neutral-400">
+                                <div class="flex items-center space-x-3">
+                                    <span class="flex items-center space-x-1">
+                                        <i data-lucide="clock" class="w-3.5 h-3.5 text-champagne-400"></i>
+                                        <span>${escapeHtml(item.duration)}</span>
+                                    </span>
+                                    <span class="flex items-center space-x-1">
+                                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-champagne-400"></i>
+                                        <span>${escapeHtml(item.vibe)}</span>
+                                    </span>
+                                </div>
+                                <span class="font-semibold text-champagne-300 text-sm">
+                                    CHF ${item.cost}.-
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function getOrCreateMemory(id) {
+            if (!memoriesById[id]) {
+                memoriesById[id] = { date: '', text: '', photos: [] };
+            }
+            if (!Array.isArray(memoriesById[id].photos)) {
+                memoriesById[id].photos = [];
+            }
+            return memoriesById[id];
+        }
+
+        function renderMemoryPhotos(id) {
+            const grid = document.getElementById('memory-photos-grid');
+            const memory = getOrCreateMemory(id);
+            if (!memory.photos || memory.photos.length === 0) {
+                grid.innerHTML = '';
+                return;
+            }
+
+            grid.innerHTML = memory.photos.map((src, idx) => `
+                <div class="relative group aspect-square rounded-2xl overflow-hidden border border-cardBorder bg-darkBg">
+                    <img src="${src}" alt="Erinnerungsfoto ${idx + 1}" onclick="openLightbox('${src}')" class="w-full h-full object-cover cursor-zoom-in group-hover:scale-105 transition-transform duration-300">
+                    <button type="button" onclick="removeMemoryPhoto(${idx})" title="Foto entfernen" class="absolute top-2 right-2 bg-black/75 hover:bg-red-600 text-white p-1.5 rounded-full opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function compressImageFile(file, maxDimension = 1200, quality = 0.78) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = new Image();
+                    img.onload = function () {
+                        let { width, height } = img;
+                        if (width > maxDimension || height > maxDimension) {
+                            if (width > height) {
+                                height = Math.round((height * maxDimension) / width);
+                                width = maxDimension;
+                            } else {
+                                width = Math.round((width * maxDimension) / height);
+                                height = maxDimension;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleMemoryPhotosUpload(event) {
+            if (!selectedDateId) return;
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            const memory = getOrCreateMemory(selectedDateId);
+            for (const file of files) {
+                if (!file.type.startsWith('image/')) continue;
+                try {
+                    const compressedDataUrl = await compressImageFile(file);
+                    memory.photos.push(compressedDataUrl);
+                } catch (err) {
+                    console.error('Fehler beim Verarbeiten des Bildes:', err);
+                }
+            }
+
+            event.target.value = '';
+            saveCurrentMemory(true);
+            renderMemoryPhotos(selectedDateId);
+        }
+
+        function removeMemoryPhoto(index) {
+            if (!selectedDateId) return;
+            const memory = getOrCreateMemory(selectedDateId);
+            memory.photos.splice(index, 1);
+            saveCurrentMemory(true);
+            renderMemoryPhotos(selectedDateId);
+        }
+
+        function saveCurrentMemory(silent = false) {
+            if (!selectedDateId) return;
+            const memory = getOrCreateMemory(selectedDateId);
+            memory.date = document.getElementById('memory-date').value || '';
+            memory.text = document.getElementById('memory-text').value || '';
+            saveToStorage();
+            renderGrid();
+
+            const indicator = document.getElementById('memory-saved-indicator');
+            if (indicator) {
+                indicator.classList.remove('opacity-0');
+                setTimeout(() => {
+                    indicator.classList.add('opacity-0');
+                }, 2000);
+            }
+        }
+
+        function openLightbox(src) {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox-modal').classList.add('hidden');
+            document.getElementById('lightbox-img').src = '';
+        }
+
+        function openDateModal(id) {
+            const item = dateExperiences.find(d => d.id === id);
+            if (!item) return;
+
+            selectedDateId = id;
+            const isClaimed = claimedIds.has(id);
+            const catLabel = CATEGORY_LABELS[item.category] || item.categoryLabel || item.category;
+
+            document.getElementById('modal-img').src = item.image;
+            document.getElementById('modal-category-badge').textContent = catLabel;
+            document.getElementById('modal-title').textContent = item.title;
+            document.getElementById('modal-budget').textContent = `CHF ${item.cost}.-`;
+            document.getElementById('modal-duration').textContent = item.duration;
+            document.getElementById('modal-vibe').textContent = item.vibe;
+            document.getElementById('modal-description').textContent = item.description || item.summary;
+            document.getElementById('modal-playlist').textContent = item.playlist || 'Nach Lust und Laune';
+            document.getElementById('modal-prep').textContent = item.prep || 'Keine besondere Vorbereitung nötig';
+
+            const itineraryContainer = document.getElementById('modal-itinerary');
+            const steps = Array.isArray(item.itinerary) ? item.itinerary : [];
+            itineraryContainer.innerHTML = steps.map(step => `
+                <div class="text-sm text-neutral-300 font-light leading-relaxed">${escapeHtml(step)}</div>
+            `).join('');
+
+            const memoriesSection = document.getElementById('modal-memories-section');
+            const redeemBtn = document.getElementById('modal-redeem-btn');
+
+            if (isClaimed) {
+                memoriesSection.classList.remove('hidden');
+                const memory = getOrCreateMemory(id);
+                document.getElementById('memory-date').value = memory.date || '';
+                document.getElementById('memory-text').value = memory.text || '';
+                renderMemoryPhotos(id);
+
+                redeemBtn.className = 'px-6 py-3 rounded-xl font-semibold text-sm transition-all shadow-lg flex items-center space-x-2 bg-neutral-700 hover:bg-neutral-600 text-neutral-100 cursor-pointer';
+                redeemBtn.innerHTML = `<i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Wieder freigeben</span>`;
+            } else {
+                memoriesSection.classList.add('hidden');
+                redeemBtn.className = 'px-6 py-3 rounded-xl font-semibold text-sm transition-all shadow-lg flex items-center space-x-2 bg-champagne-500 hover:bg-champagne-400 text-black cursor-pointer';
+                redeemBtn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i><span>Erlebnis einlösen</span>`;
+            }
+
+            document.getElementById('date-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            if (selectedDateId && claimedIds.has(selectedDateId)) {
+                const memory = getOrCreateMemory(selectedDateId);
+                memory.date = document.getElementById('memory-date').value || '';
+                memory.text = document.getElementById('memory-text').value || '';
+                saveToStorage();
+                renderGrid();
+            }
+            document.getElementById('date-modal').classList.add('hidden');
+            selectedDateId = null;
+        }
+
+        function toggleRedeemCurrentDate() {
+            if (!selectedDateId) return;
+            const currentId = selectedDateId;
+
+            if (claimedIds.has(currentId)) {
+                claimedIds.delete(currentId);
+                saveToStorage();
+                closeModal();
+                renderGrid();
+            } else {
+                claimedIds.add(currentId);
+                const memory = getOrCreateMemory(currentId);
+                if (!memory.date) {
+                    memory.date = new Date().toISOString().slice(0, 10);
+                }
+                saveToStorage();
+                renderGrid();
+                openDateModal(currentId);
+                if (window.petFinn) {
+                    window.showFinnSpeech('Juhuu! Ein neues Date eingelöst! 🐾❤️', 4000);
+                    document.getElementById('finn-companion')?.classList.add('excited');
+                    setTimeout(() => document.getElementById('finn-companion')?.classList.remove('excited'), 3000);
+                }
+            }
+        }
+
+        function deleteCurrentDate() {
+            if (!selectedDateId) return;
+            if (!confirm('Dieses Erlebnis wirklich löschen?')) return;
+
+            if (DEFAULT_EXPERIENCES.some(d => d.id === selectedDateId)) {
+                deletedDefaultIds.add(selectedDateId);
+            }
+            dateExperiences = dateExperiences.filter(d => d.id !== selectedDateId);
+            claimedIds.delete(selectedDateId);
+            delete memoriesById[selectedDateId];
+            saveToStorage();
+            document.getElementById('date-modal').classList.add('hidden');
+            selectedDateId = null;
+            renderGrid();
+        }
+
+        function editCurrentDate() {
+            if (!selectedDateId) return;
+            const idToEdit = selectedDateId;
+            closeModal();
+            openEditorModal(idToEdit);
+        }
+
+        function openEditorModal(id) {
+            const form = document.getElementById('experience-form');
+            form.reset();
+
+            if (id) {
+                const item = dateExperiences.find(d => d.id === id);
+                if (!item) return;
+
+                document.getElementById('editor-modal-title').textContent = 'Erlebnis bearbeiten';
+                document.getElementById('edit-id').value = item.id;
+                document.getElementById('edit-title').value = item.title;
+                document.getElementById('edit-category').value = item.category;
+                document.getElementById('edit-duration-category').value = item.durationCategory;
+                document.getElementById('edit-duration').value = item.duration;
+                document.getElementById('edit-cost').value = item.cost;
+                document.getElementById('edit-vibe').value = item.vibe;
+                document.getElementById('edit-image').value = item.image;
+                document.getElementById('edit-summary').value = item.summary;
+                document.getElementById('edit-description').value = item.description;
+                document.getElementById('edit-itinerary').value = Array.isArray(item.itinerary) ? item.itinerary.join(', ') : '';
+                document.getElementById('edit-playlist').value = item.playlist || '';
+                document.getElementById('edit-prep').value = item.prep || '';
+            } else {
+                document.getElementById('editor-modal-title').textContent = 'Neues Erlebnis erstellen';
+                document.getElementById('edit-id').value = '';
+            }
+
+            document.getElementById('editor-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeEditorModal() {
+            document.getElementById('editor-modal').classList.add('hidden');
+        }
+
+        function saveExperience(event) {
+            event.preventDefault();
+
+            const existingId = document.getElementById('edit-id').value;
+            const category = document.getElementById('edit-category').value;
+            const itineraryRaw = document.getElementById('edit-itinerary').value;
+
+            const experienceData = {
+                id: existingId || 'date-' + Date.now(),
+                title: document.getElementById('edit-title').value.trim(),
+                category: category,
+                categoryLabel: CATEGORY_LABELS[category] || category,
+                durationCategory: document.getElementById('edit-duration-category').value,
+                duration: document.getElementById('edit-duration').value.trim(),
+                cost: Number(document.getElementById('edit-cost').value) || 0,
+                vibe: document.getElementById('edit-vibe').value.trim(),
+                image: document.getElementById('edit-image').value.trim(),
+                summary: document.getElementById('edit-summary').value.trim(),
+                description: document.getElementById('edit-description').value.trim(),
+                itinerary: itineraryRaw.split(',').map(s => s.trim()).filter(Boolean),
+                playlist: document.getElementById('edit-playlist').value.trim(),
+                prep: document.getElementById('edit-prep').value.trim()
+            };
+
+            deletedDefaultIds.delete(experienceData.id);
+
+            if (existingId) {
+                const index = dateExperiences.findIndex(d => d.id === existingId);
+                if (index !== -1) {
+                    dateExperiences[index] = experienceData;
+                }
+            } else {
+                dateExperiences.unshift(experienceData);
+            }
+
+            saveToStorage();
+            closeEditorModal();
+            renderGrid();
+        }
+
+        // Initialisierung
+        initStore();
+        renderGrid();
+    </script>
+    <!-- Animated Irish Setter Companion: Finn -->
+    <div id="finn-companion" class="fixed bottom-3 left-6 z-40 select-none pointer-events-auto idle" style="left: 48px;">
+        <div class="relative flex flex-col items-center">
+            <!-- Speech Bubble -->
+            <div id="finn-bubble" class="finn-speech-bubble opacity-0 pointer-events-none mb-1.5 px-3 py-1.5 rounded-2xl bg-cardBg/95 border border-champagne-500/40 text-champagne-200 text-xs font-medium shadow-xl whitespace-nowrap backdrop-blur-md">
+                Wuff! Ich bin Finn!
+            </div>
+
+            <!-- Interactive SVG Irish Setter -->
+            <div id="finn-drag-handle" title="Klick mich, um Finn zu streicheln oder zieh ihn zum Hochheben!" class="cursor-grab active:cursor-grabbing group relative">
+                <!-- Name Tag -->
+                <div class="absolute -bottom-6 left-1/2 -translate-x-1/2 bg-darkBg/90 border border-champagne-500/40 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase text-champagne-300 shadow-md flex items-center space-x-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amberAccent animate-pulse"></span>
+                    <span>Finn</span>
+                </div>
+
+                <svg id="finn-svg" width="96" height=76" viewBox="0 0 105 82" class="overflow-visible drop-shadow-[0_6px_12px_rgba(0,0,0,0.65)] transition-transform duration-200">
+                    <defs>
+                        <linearGradient id="irishSetterCoat" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#A8381B" />
+                            <stop offset="50%" stop-color="#8A2810" />
+                            <stop offset="100%" stop-color="#611908" />
+                        </linearGradient>
+                        <linearGradient id="irishSetterHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#C94B28" />
+                            <stop offset="100%" stop-color="#8A2810" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Ground Shadow -->
+                    <ellipse id="finn-shadow" cx="48" cy="78" rx="28" ry="24" fill="rgba(0,0,0,0.45)" />
+
+                    <g class="finn-body-group">
+                        <!-- Feathered Tail -->
+                        <g class="finn-tail">
+                            <path d="M24 48 Q10 42 5 31 Q9 38 14 40 Q10 44 16 45 Q13 49 20 49 Z" fill="url(#irishSetterCoat)" />
+                            <path d="M24 48 Q12 43 6 32" stroke="#B84221" stroke-width="3.2" stroke-linecap="round" fill="none" />
+                        </g>
+
+                        <!-- Back Left Leg (darker) -->
+                        <g class="finn-leg-bl">
+                            <path d="M30 54 L27 66 L29 72 L33 72 L32 65 L35 55 Z" fill="#631A08" />
+                            <!-- Leg feathering -->
+                            <path d="M27 56 Q24 61 27 65" stroke="#7A210B" stroke-width="2" fill="none" stroke-linecap="round" />
+                        </g>
+
+                        <!-- Front Left Leg (darker) -->
+                        <g class="finn-leg-fl">
+                            <path d="M65 54 L65 72 L69 72 L69 54 Z" fill="#631A08" />
+                        </g>
+
+                        <!-- Torso & Silky Chest Feathering -->
+                        <path d="M24 46 C24 38, 38 38, 56 39 C67 39, 73 43, 73 50 C73 57, 64 59, 50 58 C36 58, 24 55, 24 46 Z" fill="url(#irishSetterCoat)" />
+                        <!-- Chest Feathering -->
+                        <path d="M68 44 Q75 50 71 57 Q68 55 67 59 Q64 56 62 59 Q61 55 58 57" fill="url(#irishSetterHighlight)" />
+
+                        <!-- Back Right Leg -->
+                        <g class="finn-leg-br">
+                            <path d="M27 53 L24 65 L26 72 L30 72 L29 65 L33 54 Z" fill="url(#irishSetterCoat)" />
+                            <path d="M24 55 Q21 60 24 64" stroke="#A8381B" stroke-width="2" fill="none" stroke-linecap="round" />
+                        </g>
+
+                        <!-- Front Right Leg -->
+                        <g class="finn-leg-fr">
+                            <path d="M61 54 L61 72 L65 72 L65 54 Z" fill="url(#irishSetterCoat)" />
+                            <path d="M61 56 Q58 61 61 66" stroke="#A8381B" stroke-width="1.8" fill="none" stroke-linecap="round" />
+                        </g>
+
+                        <!-- Neck & Head -->
+                        <path d="M58 42 L65 24 L76 26 L72 45 Z" fill="url(#irishSetterCoat)" />
+                        <!-- Champagne Collar -->
+                        <path d="M59 38 Q67 41 73 39" stroke="#D5C3A3" stroke-width="3.2" stroke-linecap="round" fill="none" />
+                        <circle cx="71" cy="42" r="2.2" fill="#E09F3E" />
+
+                        <!-- Head & Muzzle -->
+                        <path d="M64 23 C64 17, 74 16, 79 21 L91 24 C93 25, 93 29, 90 31 L78 33 C73 34, 65 31, 64 23 Z" fill="url(#irishSetterHighlight)" />
+
+                        <!-- Happy Panting Tongue -->
+                        <path class="finn-tongue" d="M83 31 Q86 38 83 40 Q80 39 81 31 Z" fill="#F47280" />
+
+                        <!-- Nose -->
+                        <circle cx="91.5" cy="25.5" r="2.2" fill="#1C1412" />
+
+                        <!-- Eye -->
+                        <circle cx="76.5" cy="22.5" r="1.8" fill="#1C1412" />
+                        <circle cx="77" cy="22" r="0.6" fill="#FFFFFF" />
+
+                        <!-- Long Silky Irish Setter Ear -->
+                        <g class="finn-ear">
+                            <path d="M69 21 C63 22, 60 32, 62 41 C63 44, 68 43, 70 39 C72 34, 73 24, 69 21 Z" fill="#6E1D09" />
+                            <path d="M67 24 C64 27, 63 34, 64 40" stroke="#962C12" stroke-width="1.5" stroke-linecap="round" fill="none" />
+                        </g>
+                    </g>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Finn the Irish Setter Autonomous Companion (2D X/Y Roaming + Pendulum Ragdoll Limbs) ---
+        (function initFinn() {
+            const finnEl = document.getElementById('finn-companion');
+            const finnHandle = document.getElementById('finn-drag-handle');
+            const finnSvg = document.getElementById('finn-svg');
+            const finnShadow = document.getElementById('finn-shadow');
+            const finnBubble = document.getElementById('finn-bubble');
+            const finnBodyGroup = finnEl ? finnEl.querySelector('.finn-body-group') : null;
+            const finnLegFl = finnEl ? finnEl.querySelector('.finn-leg-fl') : null;
+            const finnLegFr = finnEl ? finnEl.querySelector('.finn-leg-fr') : null;
+            const finnLegBl = finnEl ? finnEl.querySelector('.finn-leg-bl') : null;
+            const finnLegBr = finnEl ? finnEl.querySelector('.finn-leg-br') : null;
+            const finnEar = finnEl ? finnEl.querySelector('.finn-ear') : null;
+            const finnTail = finnEl ? finnEl.querySelector('.finn-tail') : null;
+            if (!finnEl || !finnHandle || !finnSvg) return;
+
+            finnEl.classList.remove('bottom-3');
+
+            const EL_W = 98;
+            const EL_H = 104;
+
+            function getBounds() {
+                const minX = 16;
+                const maxX = Math.max(minX + 40, window.innerWidth - EL_W - 16);
+                const minY = 92;
+                const maxY = Math.max(minY + 40, window.innerHeight - EL_H - 12);
+                return { minX, maxX, minY, maxY };
+            }
+
+            function clampPos(x, y) {
+                const b = getBounds();
+                return {
+                    x: Math.max(b.minX, Math.min(b.maxX, x)),
+                    y: Math.max(b.minY, Math.min(b.maxY, y))
+                };
+            }
+
+            let initial = clampPos(48, window.innerHeight - EL_H - 12);
+            let posX = initial.x;
+            let posY = initial.y;
+            let targetX = posX + 120;
+            let targetY = posY;
+            let facingRight = true;
+            let isPaused = false;
+            let isLifted = false;
+            let isDragging = false;
+            let dragMoved = false;
+            let pointerDownX = 0;
+            let pointerDownY = 0;
+            let pointerOffsetX = 0;
+            let pointerOffsetY = 0;
+            let lastPointerX = 0;
+            let lastPointerY = 0;
+            let pointerVx = 0;
+            let pointerVy = 0;
+            let pauseTimer = null;
+            let bubbleTimeout = null;
+            let ragdollRafId = null;
+            let lastFrameTime = 0;
+
+            // Spring-damper pendulum states (angle in deg, angular velocity in deg/s)
+            const bodyJoint = { angle: 0, vel: 0, stiffness: 90, damping: 10.5 };
+            const frontLegJoint = { angle: 0, vel: 0, stiffness: 56, damping: 6.8 };
+            const backLegJoint = { angle: 0, vel: 0, stiffness: 48, damping: 6.2 };
+            const earJoint = { angle: 0, vel: 0, stiffness: 45, damping: 5.5 };
+            const tailJoint = { angle: 0, vel: 0, stiffness: 40, damping: 5.2 };
+
+            const FINN_QUOTES = [
+                'Wuff! Welches Date machen wir als Nächstes? 🐾',
+                'Finn genehmigt diese Auswahl! ❤️',
+                'Ich komme mit auf die Weltreise! 🌍🐕',
+                'Gibt es dort auch Leckerlis? 🦴',
+                'Wuff! Streichel mich für Glück! ✨',
+                'Bouldern & Burger klingt super! 🍔'
+            ];
+
+            const LIFT_QUOTES = [
+                'Whoa... ganz locker! 🐾',
+                'Sanft absetzen bitte! 🐕',
+                'Meine Pfoten baumeln! ✨'
+            ];
+
+            function applyPosition() {
+                finnEl.style.left = `${posX}px`;
+                finnEl.style.top = `${posY}px`;
+            }
+
+            function clearRagdollPose() {
+                bodyJoint.angle = 0; bodyJoint.vel = 0;
+                frontLegJoint.angle = 0; frontLegJoint.vel = 0;
+                backLegJoint.angle = 0; backLegJoint.vel = 0;
+                earJoint.angle = 0; earJoint.vel = 0;
+                tailJoint.angle = 0; tailJoint.vel = 0;
+                if (finnBodyGroup) finnBodyGroup.style.transform = '';
+                if (finnLegFl) finnLegFl.style.transform = '';
+                if (finnLegFr) finnLegFr.style.transform = '';
+                if (finnLegBl) finnLegBl.style.transform = '';
+                if (finnLegBr) finnLegBr.style.transform = '';
+                if (finnEar) finnEar.style.transform = '';
+                if (finnTail) finnTail.style.transform = '';
+            }
+
+            function stepSpringJoint(joint, targetAngle, dt) {
+                const force = (targetAngle - joint.angle) * joint.stiffness - joint.vel * joint.damping;
+                joint.vel += force * dt;
+                joint.angle += joint.vel * dt;
+                joint.angle = Math.max(-55, Math.min(55, joint.angle));
+            }
+
+            function applyJointTransforms() {
+                const sign = facingRight ? 1 : -1;
+                if (finnBodyGroup) {
+                    finnBodyGroup.style.transform = `rotate(${(bodyJoint.angle * sign).toFixed(1)}deg)`;
+                }
+                if (finnLegFl) finnLegFl.style.transform = `rotate(${(frontLegJoint.angle * sign).toFixed(1)}deg)`;
+                if (finnLegFr) finnLegFr.style.transform = `rotate(${(frontLegJoint.angle * 0.85 * sign).toFixed(1)}deg)`;
+                if (finnLegBl) finnLegBl.style.transform = `rotate(${(backLegJoint.angle * sign).toFixed(1)}deg)`;
+                if (finnLegBr) finnLegBr.style.transform = `rotate(${(backLegJoint.angle * 0.88 * sign).toFixed(1)}deg)`;
+                if (finnEar) finnEar.style.transform = `rotate(${(earJoint.angle * sign).toFixed(1)}deg)`;
+                if (finnTail) finnTail.style.transform = `rotate(${(tailJoint.angle * sign).toFixed(1)}deg)`;
+            }
+
+            function startRagdollLoop() {
+                stopRagdollLoop();
+                lastFrameTime = performance.now();
+
+                function tick(now) {
+                    if (!isLifted) {
+                        ragdollRafId = null;
+                        return;
+                    }
+                    const dt = Math.min(0.033, Math.max(0.004, (now - lastFrameTime) / 1000));
+                    lastFrameTime = now;
+
+                    pointerVx *= Math.pow(0.06, dt);
+                    pointerVy *= Math.pow(0.06, dt);
+
+                    const swing = Math.max(-28, Math.min(28, -pointerVx * 0.035));
+                    const verticalKick = Math.max(-16, Math.min(16, -pointerVy * 0.018));
+
+                    const bodyTarget = Math.max(-14, Math.min(14, -pointerVx * 0.018));
+                    const frontLegTarget = swing + verticalKick * 0.8;
+                    const backLegTarget = swing * 1.15 - verticalKick * 0.7;
+                    const earTarget = swing * 1.25 - 6;
+                    const tailTarget = -swing * 1.1 + 8;
+
+                    stepSpringJoint(bodyJoint, bodyTarget, dt);
+                    stepSpringJoint(frontLegJoint, frontLegTarget, dt);
+                    stepSpringJoint(backLegJoint, backLegTarget, dt);
+                    stepSpringJoint(earJoint, earTarget, dt);
+                    stepSpringJoint(tailJoint, tailTarget, dt);
+
+                    applyJointTransforms();
+                    ragdollRafId = requestAnimationFrame(tick);
+                }
+
+                ragdollRafId = requestAnimationFrame(tick);
+            }
+
+            function stopRagdollLoop() {
+                if (ragdollRafId !== null) {
+                    cancelAnimationFrame(ragdollRafId);
+                    ragdollRafId = null;
+                }
+            }
+
+            function setVisualState(state) {
+                finnEl.classList.remove('idle', 'walking', 'lifted');
+                finnEl.classList.add(state);
+                if (state === 'lifted') {
+                    startRagdollLoop();
+                } else {
+                    stopRagdollLoop();
+                    clearRagdollPose();
+                }
+                if (finnShadow) {
+                    if (state === 'lifted') {
+                        finnShadow.setAttribute('rx', '18');
+                        finnShadow.setAttribute('ry', '2.4');
+                        finnShadow.style.opacity = '0.22';
+                    } else {
+                        finnShadow.setAttribute('rx', '28');
+                        finnShadow.setAttribute('ry', '4');
+                        finnShadow.style.opacity = '1';
+                    }
+                }
+            }
+
+            applyPosition();
+            setVisualState('idle');
+
+            window.showFinnSpeech = function(text, duration = 3500) {
+                if (!finnBubble) return;
+                finnBubble.textContent = text;
+                finnBubble.classList.remove('opacity-0');
+                finnBubble.classList.add('opacity-100');
+                clearTimeout(bubbleTimeout);
+                bubbleTimeout = setTimeout(() => {
+                    finnBubble.classList.remove('opacity-100');
+                    finnBubble.classList.add('opacity-0');
+                }, duration);
+            };
+
+            window.petFinn = function() {
+                finnEl.classList.add('excited');
+                const quote = FINN_QUOTES[Math.floor(Math.random() * FINN_QUOTES.length)];
+                window.showFinnSpeech(quote, 3200);
+                setTimeout(() => {
+                    finnEl.classList.remove('excited');
+                }, 2500);
+            };
+
+            function pickNewTarget() {
+                const b = getBounds();
+                targetX = Math.floor(b.minX + Math.random() * (b.maxX - b.minX));
+                targetY = Math.floor(b.minY + Math.random() * (b.maxY - b.minY));
+            }
+
+            finnHandle.addEventListener('pointerdown', (e) => {
+                if (e.button !== undefined && e.button !== 0) return;
+                e.preventDefault();
+
+                const rect = finnEl.getBoundingClientRect();
+                pointerDownX = e.clientX;
+                pointerDownY = e.clientY;
+                pointerOffsetX = e.clientX - rect.left;
+                pointerOffsetY = e.clientY - rect.top;
+                lastPointerX = e.clientX;
+                lastPointerY = e.clientY;
+                pointerVx = 0;
+                pointerVy = 0;
+
+                isDragging = true;
+                dragMoved = false;
+                isPaused = true;
+                clearTimeout(pauseTimer);
+            });
+
+            finnHandle.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                const totalDist = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
+
+                if (!dragMoved && totalDist > 6) {
+                    dragMoved = true;
+                    isLifted = true;
+                    if (finnHandle.setPointerCapture) {
+                        try { finnHandle.setPointerCapture(e.pointerId); } catch (_) {}
+                    }
+                    setVisualState('lifted');
+                    frontLegJoint.vel = 110;
+                    backLegJoint.vel = -130;
+                    earJoint.vel = 95;
+                    tailJoint.vel = -100;
+                    const liftQuote = LIFT_QUOTES[Math.floor(Math.random() * LIFT_QUOTES.length)];
+                    window.showFinnSpeech(liftQuote, 2200);
+                }
+
+                if (!dragMoved) return;
+
+                const dxMove = e.clientX - lastPointerX;
+                const dyMove = e.clientY - lastPointerY;
+                lastPointerX = e.clientX;
+                lastPointerY = e.clientY;
+
+                pointerVx = pointerVx * 0.35 + dxMove * 40 * 0.65;
+                pointerVy = pointerVy * 0.35 + dyMove * 40 * 0.65;
+
+                const nextX = e.clientX - pointerOffsetX;
+                const nextY = e.clientY - pointerOffsetY;
+                const dx = nextX - posX;
+
+                if (Math.abs(dx) > 1.5) {
+                    const shouldFaceRight = dx > 0;
+                    if (shouldFaceRight !== facingRight) {
+                        facingRight = shouldFaceRight;
+                        finnSvg.style.transform = facingRight ? 'scaleX(1)' : 'scaleX(-1)';
+                        frontLegJoint.vel += 90;
+                        backLegJoint.vel -= 110;
+                    }
+                }
+
+                const clamped = clampPos(nextX, nextY);
+                posX = clamped.x;
+                posY = clamped.y;
+                applyPosition();
+            });
+
+            function finishLift(e) {
+                if (!isDragging) return;
+                const wasDragged = dragMoved;
+                isDragging = false;
+                dragMoved = false;
+                isLifted = false;
+
+                if (wasDragged && finnHandle.hasPointerCapture && e.pointerId !== undefined && finnHandle.hasPointerCapture(e.pointerId)) {
+                    try { finnHandle.releasePointerCapture(e.pointerId); } catch (_) {}
+                }
+
+                const clamped = clampPos(posX, posY);
+                posX = clamped.x;
+                posY = clamped.y;
+                applyPosition();
+                setVisualState('idle');
+
+                if (!wasDragged) {
+                    // Stay comfortably in place while petting, then pick a fresh target smoothly
+                    targetX = posX;
+                    targetY = posY;
+                    window.petFinn();
+                    pauseTimer = setTimeout(() => {
+                        if (!isLifted && !isDragging) {
+                            pickNewTarget();
+                            isPaused = false;
+                        }
+                    }, 3000);
+                } else {
+                    targetX = posX;
+                    targetY = posY;
+                    window.showFinnSpeech('Danke fürs Absetzen! 🐾', 2200);
+                    pauseTimer = setTimeout(() => {
+                        if (!isLifted && !isDragging) {
+                            pickNewTarget();
+                            isPaused = false;
+                        }
+                    }, 1800 + Math.random() * 1400);
+                }
+            }
+
+            finnHandle.addEventListener('pointerup', finishLift);
+            finnHandle.addEventListener('pointercancel', finishLift);
+
+            window.addEventListener('resize', () => {
+                const clamped = clampPos(posX, posY);
+                posX = clamped.x;
+                posY = clamped.y;
+                applyPosition();
+            });
+
+            setInterval(() => {
+                if (isPaused || isLifted || isDragging) return;
+
+                const dx = targetX - posX;
+                const dy = targetY - posY;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist < 6) {
+                    setVisualState('idle');
+                    isPaused = true;
+                    pauseTimer = setTimeout(() => {
+                        if (!isLifted && !isDragging) {
+                            pickNewTarget();
+                            isPaused = false;
+                        }
+                    }, 2200 + Math.random() * 3000);
+                    return;
+                }
+
+                setVisualState('walking');
+
+                const speed = 3.0;
+                const stepX = (dx / dist) * Math.min(speed, dist);
+                const stepY = (dy / dist) * Math.min(speed, dist);
+
+                const clamped = clampPos(posX + stepX, posY + stepY);
+                posX = clamped.x;
+                posY = clamped.y;
+                applyPosition();
+
+                if (Math.abs(dx) > 1.5) {
+                    if (dx > 0 && !facingRight) {
+                        facingRight = true;
+                        finnSvg.style.transform = 'scaleX(1)';
+                    } else if (dx < 0 && facingRight) {
+                        facingRight = false;
+                        finnSvg.style.transform = 'scaleX(-1)';
+                    }
+                }
+            }, 60);
+
+            // Welcome bark shortly after load
+            setTimeout(() => {
+                if (!isLifted && !isDragging) {
+                    window.showFinnSpeech('Wuff! Happy Birthday! 🐾✨', 4000);
+                }
+            }, 1400);
+        })();
+    </script>
+</body>
+</html>
