@@ -100,6 +100,20 @@
             0%, 100% { transform: scaleY(0.85); }
             50% { transform: scaleY(1.15); }
         }
+        @keyframes finnPeekBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-2px); }
+        }
+        @keyframes finnSniff {
+            0%, 100% { transform: rotate(0deg) translateY(0px); }
+            25% { transform: rotate(14deg) translateY(5px); }
+            50% { transform: rotate(18deg) translateY(7px); }
+            75% { transform: rotate(12deg) translateY(4px); }
+        }
+        @keyframes finnStickBob {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(4deg); }
+        }
         #finn-companion {
             touch-action: none;
             user-select: none;
@@ -109,6 +123,13 @@
         }
         #finn-companion.idle .finn-body-group {
             animation: finnIdle 1.8s ease-in-out infinite;
+        }
+        #finn-companion.sniffing .finn-body-group {
+            transform-origin: 55px 50px;
+            animation: finnSniff 0.65s ease-in-out infinite;
+        }
+        #finn-companion.sniffing .finn-tail {
+            animation: finnTailFast 0.18s ease-in-out infinite;
         }
         /* Ragdoll state: disable keyframe loops and set exact joint pivot origins */
         #finn-companion.lifted .finn-body-group,
@@ -145,8 +166,9 @@
             transform-origin: 24px 48px;
             animation: finnTailWag 0.55s ease-in-out infinite;
         }
-        #finn-companion.excited .finn-tail {
-            animation: finnTailFast 0.18s ease-in-out infinite;
+        #finn-companion.excited .finn-tail,
+        #finn-companion.has-stick .finn-tail {
+            animation: finnTailFast 0.24s ease-in-out infinite;
         }
         #finn-companion.walking .finn-ear {
             transform-origin: 69px 21px;
@@ -172,12 +194,53 @@
             transform-origin: 82px 31px;
             animation: finnTongue 0.45s ease-in-out infinite;
         }
+        #finn-companion.has-stick .finn-tongue {
+            display: none;
+        }
+        #finn-mouth-stick {
+            transform-origin: 85px 30px;
+            animation: finnStickBob 0.5s ease-in-out infinite;
+        }
         .finn-speech-bubble {
             transition: opacity 0.25s ease, transform 0.25s ease;
         }
+        /* Edge Peek Container - strictly clipped to viewport edge so ONLY face peeks out right on the border */
+        #finn-peek-container {
+            transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+            overflow: hidden;
+            width: 42px;
+            height: 54px;
+        }
+        #finn-peek-container.peek-left {
+            left: 0px;
+            right: auto;
+            transform: translateX(-100%);
+        }
+        #finn-peek-container.peek-left.active {
+            transform: translateX(0px);
+        }
+        #finn-peek-container.peek-right {
+            right: 0px;
+            left: auto;
+            transform: translateX(100%);
+        }
+        #finn-peek-container.peek-right.active {
+            transform: translateX(0px);
+        }
+        #finn-peek-container .finn-peek-head {
+            animation: finnPeekBob 1.5s ease-in-out infinite;
+        }
+        #finn-peek-container .finn-peek-tongue {
+            transform-origin: 42px 38px;
+            animation: finnTongue 0.45s ease-in-out infinite;
+        }
+        #finn-peek-container .finn-peek-ear {
+            transform-origin: 18px 20px;
+            animation: finnEarFlop 1.6s ease-in-out infinite;
+        }
     </style>
 </head>
-<body class="bg-darkBg text-neutral-200 font-sans min-h-screen flex flex-col selection:bg-champagne-500 selection:text-black">
+<body class="bg-darkBg text-neutral-200 font-sans min-h-screen flex flex-col selection:bg-champagne-500 selection:text-black overflow-x-hidden">
 
     <header class="sticky top-0 z-30 border-b border-cardBorder/80 glass-panel">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
@@ -1043,7 +1106,7 @@
         let dateExperiences = [];
         let claimedIds = new Set();
         let deletedDefaultIds = new Set();
-        let memoriesById = {}; // { [id]: { date: 'YYYY-MM-DD', text: '...', photos: ['data:image/...'] } }
+        let memoriesById = {};
         let currentTab = 'available';
         let selectedDateId = null;
 
@@ -1685,6 +1748,64 @@
         initStore();
         renderGrid();
     </script>
+
+    <!-- Interactive Stick on the Ground (can be dragged and thrown for Finn!) -->
+    <div id="finn-ground-stick" class="fixed z-30 pointer-events-auto cursor-grab active:cursor-grabbing select-none hidden transition-opacity duration-300" style="left: 0px; top: 0px; touch-action: none;" title="Ziehen & werfen, damit Finn den Stock holt!">
+        <svg width="54" height="26" viewBox="0 0 46 22" class="overflow-visible drop-shadow-[0_3px_5px_rgba(0,0,0,0.75)]">
+            <ellipse cx="23" cy="18" rx="18" ry="2.5" fill="rgba(0,0,0,0.45)" />
+            <path d="M5 13 L41 11" stroke="#6E4726" stroke-width="3.8" stroke-linecap="round" />
+            <path d="M5 13 L41 11" stroke="#8C5D34" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="6 4" />
+            <!-- Small twig fork -->
+            <path d="M29 11.5 L35 6.5" stroke="#6E4726" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="35.5" cy="6" r="1.6" fill="#5B8C3E" />
+            <path d="M13 12.5 L9 16.5" stroke="#6E4726" stroke-width="2.1" stroke-linecap="round" />
+        </svg>
+    </div>
+
+    <!-- Speech Bubble for Peeking Finn -->
+    <div id="finn-peek-bubble" class="finn-speech-bubble fixed z-40 opacity-0 pointer-events-none px-3 py-1.5 rounded-2xl bg-cardBg/95 border border-champagne-500/40 text-champagne-200 text-xs font-medium shadow-xl whitespace-nowrap backdrop-blur-md">
+        Kuckuck
+    </div>
+
+    <!-- Edge Peek Face Overlay: ONLY his head/face peeks out from the left or right window border -->
+    <div id="finn-peek-container" class="fixed z-40 select-none pointer-events-auto peek-left hidden cursor-pointer" style="top: 50%;" title="Klick mich, um Finn zurückzurufen!">
+        <div id="finn-peek-inner" class="relative w-full h-full">
+            <!-- Peeking Irish Setter Face ONLY (no neck/collar, flush against screen border x=0) -->
+            <svg id="finn-peek-svg" width="54" height="54" viewBox="0 0 54 54" class="block drop-shadow-[0_6px_14px_rgba(0,0,0,0.8)]">
+                <defs>
+                    <linearGradient id="peekSetterHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#C94B28" />
+                        <stop offset="100%" stop-color="#8A2810" />
+                    </linearGradient>
+                </defs>
+                <g class="finn-peek-head">
+                    <!-- Head & Muzzle starting cleanly at x=0 (the window edge) -->
+                    <path d="M0 14 C6 9, 21 10, 28 18 L47 23 C51 25, 51 32, 46 36 L28 40 C18 42, 5 39, 0 35 Z" fill="url(#peekSetterHighlight)" />
+
+                    <!-- Happy Panting Tongue -->
+                    <path class="finn-peek-tongue" d="M34 36 Q39 47 34 50 Q29 48 31 36 Z" fill="#F47280" />
+
+                    <!-- Nose -->
+                    <circle cx="48.5" cy="26.5" r="3.2" fill="#1C1412" />
+                    <circle cx="47.5" cy="25.3" r="0.95" fill="rgba(255,255,255,0.35)" />
+
+                    <!-- Friendly Eye -->
+                    <circle cx="24" cy="21.5" r="2.7" fill="#1C1412" />
+                    <circle cx="24.9" cy="20.6" r="0.9" fill="#FFFFFF" />
+
+                    <!-- Expressive Eyebrow -->
+                    <path d="M20 16.5 Q24 14.5 28 17" stroke="#5A1506" stroke-width="1.6" stroke-linecap="round" fill="none" />
+
+                    <!-- Long Silky Irish Setter Ear hugging the border -->
+                    <g class="finn-peek-ear">
+                        <path d="M12 18 C4 20, 0 34, 2 47 C4 51, 11 50, 14 44 C17 36, 18 22, 12 18 Z" fill="#6E1D09" />
+                        <path d="M9 22 C6 27, 4 36, 6 45" stroke="#962C12" stroke-width="1.6" stroke-linecap="round" fill="none" />
+                    </g>
+                </g>
+            </svg>
+        </div>
+    </div>
+
     <!-- Animated Irish Setter Companion: Finn -->
     <div id="finn-companion" class="fixed bottom-3 left-6 z-40 select-none pointer-events-auto idle" style="left: 48px;">
         <div class="relative flex flex-col items-center">
@@ -1695,13 +1816,18 @@
 
             <!-- Interactive SVG Irish Setter -->
             <div id="finn-drag-handle" title="Klick mich, um Finn zu streicheln oder zieh ihn zum Hochheben!" class="cursor-grab active:cursor-grabbing group relative">
-                <!-- Name Tag -->
-                <div class="absolute -bottom-6 left-1/2 -translate-x-1/2 bg-darkBg/90 border border-champagne-500/40 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase text-champagne-300 shadow-md flex items-center space-x-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amberAccent animate-pulse"></span>
-                    <span>Finn</span>
+                <!-- Name Tag & Throw Stick Trigger -->
+                <div class="absolute -bottom-6 left-1/2 -translate-x-1/2 flex items-center space-x-1 whitespace-nowrap">
+                    <div class="bg-darkBg/90 border border-champagne-500/40 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase text-champagne-300 shadow-md flex items-center space-x-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amberAccent animate-pulse"></span>
+                        <span>Finn</span>
+                    </div>
+                    <button id="finn-throw-stick-btn" type="button" title="Stock auf den Boden legen und werfen" class="bg-darkBg/90 hover:bg-champagne-500/20 border border-champagne-500/40 px-1.5 py-0.5 rounded-full text-[10px] text-champagne-300 shadow-md cursor-pointer transition-colors">
+                        🪵
+                    </button>
                 </div>
 
-                <svg id="finn-svg" width="96" height=76" viewBox="0 0 105 82" class="overflow-visible drop-shadow-[0_6px_12px_rgba(0,0,0,0.65)] transition-transform duration-200">
+                <svg id="finn-svg" width="96" height="76" viewBox="0 0 105 82" class="overflow-visible drop-shadow-[0_6px_12px_rgba(0,0,0,0.65)] transition-transform duration-200">
                     <defs>
                         <linearGradient id="irishSetterCoat" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" stop-color="#A8381B" />
@@ -1715,7 +1841,7 @@
                     </defs>
 
                     <!-- Ground Shadow -->
-                    <ellipse id="finn-shadow" cx="48" cy="78" rx="28" ry="24" fill="rgba(0,0,0,0.45)" />
+                    <ellipse id="finn-shadow" cx="48" cy="78" rx="28" ry="4" fill="rgba(0,0,0,0.45)" />
 
                     <g class="finn-body-group">
                         <!-- Feathered Tail -->
@@ -1727,7 +1853,6 @@
                         <!-- Back Left Leg (darker) -->
                         <g class="finn-leg-bl">
                             <path d="M30 54 L27 66 L29 72 L33 72 L32 65 L35 55 Z" fill="#631A08" />
-                            <!-- Leg feathering -->
                             <path d="M27 56 Q24 61 27 65" stroke="#7A210B" stroke-width="2" fill="none" stroke-linecap="round" />
                         </g>
 
@@ -1765,6 +1890,15 @@
                         <!-- Happy Panting Tongue -->
                         <path class="finn-tongue" d="M83 31 Q86 38 83 40 Q80 39 81 31 Z" fill="#F47280" />
 
+                        <!-- Carried Stick in Mouth (hidden until Finn finds a stick) -->
+                        <g id="finn-mouth-stick" class="hidden">
+                            <path d="M72 32 L103 26" stroke="#6E4726" stroke-width="3.4" stroke-linecap="round" />
+                            <path d="M72 32 L103 26" stroke="#8C5D34" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="5 3" />
+                            <path d="M95 27.5 L100 22.5" stroke="#6E4726" stroke-width="2.1" stroke-linecap="round" />
+                            <circle cx="100.5" cy="22" r="1.5" fill="#5B8C3E" />
+                            <path d="M77 31 L74 35" stroke="#6E4726" stroke-width="1.8" stroke-linecap="round" />
+                        </g>
+
                         <!-- Nose -->
                         <circle cx="91.5" cy="25.5" r="2.2" fill="#1C1412" />
 
@@ -1784,13 +1918,21 @@
     </div>
 
     <script>
-        // --- Finn the Irish Setter Autonomous Companion (2D X/Y Roaming + Pendulum Ragdoll Limbs) ---
+        // --- Finn the Irish Setter Autonomous Companion (2D Roaming + Edge Face Peek + Stick Fetch & Carry + Ragdoll Limbs) ---
         (function initFinn() {
             const finnEl = document.getElementById('finn-companion');
             const finnHandle = document.getElementById('finn-drag-handle');
             const finnSvg = document.getElementById('finn-svg');
             const finnShadow = document.getElementById('finn-shadow');
             const finnBubble = document.getElementById('finn-bubble');
+            const finnMouthStick = document.getElementById('finn-mouth-stick');
+            const groundStickEl = document.getElementById('finn-ground-stick');
+
+            const peekContainer = document.getElementById('finn-peek-container');
+            const peekInner = document.getElementById('finn-peek-inner');
+            const peekSvg = document.getElementById('finn-peek-svg');
+            const peekBubble = document.getElementById('finn-peek-bubble');
+
             const finnBodyGroup = finnEl ? finnEl.querySelector('.finn-body-group') : null;
             const finnLegFl = finnEl ? finnEl.querySelector('.finn-leg-fl') : null;
             const finnLegFr = finnEl ? finnEl.querySelector('.finn-leg-fr') : null;
@@ -1831,6 +1973,16 @@
             let isLifted = false;
             let isDragging = false;
             let dragMoved = false;
+
+            // Phases: 'roaming' | 'exiting' | 'peeking' | 'entering' | 'fetching-stick' | 'picking-stick'
+            let roamPhase = 'roaming';
+            let peekSide = 'left';
+            let roamsSinceLastExit = 0;
+            let roamsSinceLastStick = 0;
+            let hasStick = false;
+            let stickWalksRemaining = 0;
+            let peekTimers = [];
+
             let pointerDownX = 0;
             let pointerDownY = 0;
             let pointerOffsetX = 0;
@@ -1844,7 +1996,6 @@
             let ragdollRafId = null;
             let lastFrameTime = 0;
 
-            // Spring-damper pendulum states (angle in deg, angular velocity in deg/s)
             const bodyJoint = { angle: 0, vel: 0, stiffness: 90, damping: 10.5 };
             const frontLegJoint = { angle: 0, vel: 0, stiffness: 56, damping: 6.8 };
             const backLegJoint = { angle: 0, vel: 0, stiffness: 48, damping: 6.2 };
@@ -1854,17 +2005,102 @@
             const FINN_QUOTES = [
                 'Wuff! Welches Date machen wir als Nächstes? 🐾',
                 'Finn genehmigt diese Auswahl! ❤️',
-                'Ich komme mit auf die Weltreise! 🌍🐕',
+                'Ich will mit auf die Weltreise! 🌍🐕',
                 'Gibt es dort auch Leckerlis? 🦴',
                 'Wuff! Streichel mich für Glück! ✨',
                 'Bouldern & Burger klingt super! 🍔'
             ];
 
+            const STICK_QUOTES = [
+                'Schau mal, ein mega Stock! 🪵🐾',
+                'Mein Schatz! Den trage ich jetzt stolz herum! 🐕✨',
+                'Stöckchen gefunden! Wuff! 🪵❤️'
+            ];
+
             const LIFT_QUOTES = [
                 'Whoa... ganz locker! 🐾',
                 'Sanft absetzen bitte! 🐕',
-                'Meine Pfoten baumeln! ✨'
+                'Meine Pfoten baumeln! ✨',
+                'Huuuiiii!!'
             ];
+
+            const PEEK_QUOTES = [
+                'Hallo! Da bin ich wieder! 🐾👋',
+                'Kuckuck! Wuff! 🐕✨',
+                'Hallo! Habt ihr mich vermisst? ❤️',
+                'Wuff! Hallo von der Seite! 🐾'
+            ];
+
+            function setHasStick(carrying) {
+                hasStick = carrying;
+                if (carrying) {
+                    finnEl.classList.add('has-stick');
+                    finnMouthStick?.classList.remove('hidden');
+                } else {
+                    finnEl.classList.remove('has-stick');
+                    finnMouthStick?.classList.add('hidden');
+                }
+            }
+
+            function hideGroundStick() {
+                if (groundStickEl) {
+                    groundStickEl.classList.add('hidden');
+                }
+            }
+
+            function spawnStickAndFetch() {
+                const b = getBounds();
+                // Pick a spot reasonably far from Finn's current position
+                let sx = Math.floor(b.minX + 40 + Math.random() * Math.max(60, b.maxX - b.minX - 80));
+                let sy = Math.floor(b.minY + 40 + Math.random() * Math.max(60, b.maxY - b.minY - 80));
+                if (Math.hypot(sx - posX, sy - posY) < 110) {
+                    sx = posX < window.innerWidth * 0.5 ? b.maxX - 45 : b.minX + 45;
+                }
+
+                if (groundStickEl) {
+                    groundStickEl.style.left = `${sx + 26}px`;
+                    groundStickEl.style.top = `${sy + 58}px`;
+                    groundStickEl.classList.remove('hidden');
+                }
+
+                roamPhase = 'fetching-stick';
+                roamsSinceLastStick = 0;
+                targetX = sx;
+                targetY = sy;
+                isPaused = false;
+                window.showFinnSpeech('Oh! Was liegt denn da?! 👀🪵', 2400);
+            }
+
+            function clearPeekTimers() {
+                peekTimers.forEach(t => clearTimeout(t));
+                peekTimers = [];
+            }
+
+            function positionPeekBubble(side, peekY) {
+                if (!peekBubble) return;
+                const centerY = peekY + 14;
+                peekBubble.style.top = `${centerY}px`;
+                if (side === 'left') {
+                    peekBubble.style.left = '52px';
+                    peekBubble.style.right = 'auto';
+                } else {
+                    peekBubble.style.right = '52px';
+                    peekBubble.style.left = 'auto';
+                }
+            }
+
+            function hidePeekFace() {
+                if (!peekContainer) return;
+                peekContainer.classList.remove('active');
+                if (peekBubble) {
+                    peekBubble.classList.remove('opacity-100');
+                    peekBubble.classList.add('opacity-0');
+                }
+                const hideTimer = setTimeout(() => {
+                    peekContainer.classList.add('hidden');
+                }, 550);
+                peekTimers.push(hideTimer);
+            }
 
             function applyPosition() {
                 finnEl.style.left = `${posX}px`;
@@ -1951,7 +2187,7 @@
             }
 
             function setVisualState(state) {
-                finnEl.classList.remove('idle', 'walking', 'lifted');
+                finnEl.classList.remove('idle', 'walking', 'lifted', 'sniffing');
                 finnEl.classList.add(state);
                 if (state === 'lifted') {
                     startRagdollLoop();
@@ -1976,7 +2212,7 @@
             setVisualState('idle');
 
             window.showFinnSpeech = function(text, duration = 3500) {
-                if (!finnBubble) return;
+                if (!finnBubble || roamPhase === 'peeking') return;
                 finnBubble.textContent = text;
                 finnBubble.classList.remove('opacity-0');
                 finnBubble.classList.add('opacity-100');
@@ -1989,15 +2225,151 @@
 
             window.petFinn = function() {
                 finnEl.classList.add('excited');
-                const quote = FINN_QUOTES[Math.floor(Math.random() * FINN_QUOTES.length)];
+                const quote = hasStick
+                    ? STICK_QUOTES[Math.floor(Math.random() * STICK_QUOTES.length)]
+                    : FINN_QUOTES[Math.floor(Math.random() * FINN_QUOTES.length)];
                 window.showFinnSpeech(quote, 3200);
                 setTimeout(() => {
                     finnEl.classList.remove('excited');
                 }, 2500);
             };
 
-            function pickNewTarget() {
+            function startOffscreenWalk() {
                 const b = getBounds();
+                roamPhase = 'exiting';
+                roamsSinceLastExit = 0;
+
+                const exitLeft = posX < window.innerWidth * 0.5 ? Math.random() < 0.78 : Math.random() < 0.22;
+                targetY = Math.floor(b.minY + Math.random() * (b.maxY - b.minY));
+                targetX = exitLeft ? -(EL_W + 45) : (window.innerWidth + 45);
+            }
+
+            function beginEdgePeek() {
+                if (!peekContainer || !peekInner || !peekSvg) {
+                    returnFromEdge('left');
+                    return;
+                }
+
+                clearPeekTimers();
+                roamPhase = 'peeking';
+                finnEl.classList.add('hidden');
+                setVisualState('idle');
+
+                const b = getBounds();
+                const peekY = Math.floor(b.minY + 30 + Math.random() * Math.max(40, (b.maxY - b.minY - 60)));
+                peekSide = Math.random() < 0.5 ? 'left' : 'right';
+
+                peekContainer.style.top = `${peekY}px`;
+                peekContainer.classList.remove('peek-left', 'peek-right', 'active', 'hidden');
+
+                if (peekSide === 'left') {
+                    peekContainer.classList.add('peek-left');
+                    peekSvg.style.transform = 'scaleX(1)';
+                    peekSvg.style.transformOrigin = '27px 27px';
+                } else {
+                    peekContainer.classList.add('peek-right');
+                    peekSvg.style.transform = 'scaleX(-1)';
+                    peekSvg.style.transformOrigin = '27px 27px';
+                }
+
+                if (peekBubble) {
+                    peekBubble.textContent = 'Kuckuck';
+                    positionPeekBubble(peekSide, peekY);
+                    peekBubble.classList.remove('opacity-100');
+                    peekBubble.classList.add('opacity-0');
+                }
+
+                const t1 = setTimeout(() => {
+                    if (roamPhase !== 'peeking') return;
+                    requestAnimationFrame(() => {
+                        peekContainer.classList.add('active');
+                    });
+
+                    const t2 = setTimeout(() => {
+                        if (roamPhase !== 'peeking' || !peekBubble) return;
+                        positionPeekBubble(peekSide, peekY);
+                        peekBubble.classList.remove('opacity-0');
+                        peekBubble.classList.add('opacity-100');
+                    }, 320);
+
+                    const t3 = setTimeout(() => {
+                        if (roamPhase !== 'peeking') return;
+                        returnFromEdge(peekSide, peekY);
+                    }, 3600);
+
+                    peekTimers.push(t2, t3);
+                }, 950);
+
+                peekTimers.push(t1);
+            }
+
+            function returnFromEdge(side, yHint) {
+                clearPeekTimers();
+                hidePeekFace();
+
+                const b = getBounds();
+                const entryY = typeof yHint === 'number'
+                    ? Math.max(b.minY, Math.min(b.maxY, yHint))
+                    : Math.floor(b.minY + Math.random() * (b.maxY - b.minY));
+
+                posY = entryY;
+                if (side === 'left') {
+                    posX = -(EL_W + 24);
+                    facingRight = true;
+                    finnSvg.style.transform = 'scaleX(1)';
+                    targetX = Math.floor(b.minX + 60 + Math.random() * Math.max(40, (b.maxX - b.minX) * 0.45));
+                } else {
+                    posX = window.innerWidth + 24;
+                    facingRight = false;
+                    finnSvg.style.transform = 'scaleX(-1)';
+                    targetX = Math.floor(b.maxX - 60 - Math.random() * Math.max(40, (b.maxX - b.minX) * 0.45));
+                }
+                targetY = entryY;
+
+                applyPosition();
+                finnEl.classList.remove('hidden');
+                roamPhase = 'entering';
+                isPaused = false;
+            }
+
+            if (peekContainer) {
+                peekContainer.addEventListener('click', () => {
+                    if (roamPhase !== 'peeking') return;
+                    const currentTop = parseFloat(peekContainer.style.top) || undefined;
+                    returnFromEdge(peekSide, currentTop);
+                    setTimeout(() => {
+                        window.showFinnSpeech('Wuff! Da bin ich ja! 🐾❤️', 2800);
+                    }, 500);
+                });
+            }
+
+            function pickNewTarget() {
+                roamsSinceLastExit++;
+                roamsSinceLastStick++;
+
+                // Manage stick carrying duration
+                if (hasStick) {
+                    stickWalksRemaining--;
+                    if (stickWalksRemaining <= 0) {
+                        setHasStick(false);
+                        window.showFinnSpeech('Stöckchen abgelegt! 🐾', 2200);
+                    }
+                }
+
+                // Periodically find a stick to fetch and carry
+                if (!hasStick && roamsSinceLastStick >= 3 && Math.random() < 0.45) {
+                    spawnStickAndFetch();
+                    return;
+                }
+
+                // Periodically walk out of frame and peek face back in from the side
+                if (roamsSinceLastExit >= 4 && Math.random() < 0.45) {
+                    startOffscreenWalk();
+                    return;
+                }
+
+                const b = getBounds();
+                roamPhase = 'roaming';
                 targetX = Math.floor(b.minX + Math.random() * (b.maxX - b.minX));
                 targetY = Math.floor(b.minY + Math.random() * (b.maxY - b.minY));
             }
@@ -2005,6 +2377,13 @@
             finnHandle.addEventListener('pointerdown', (e) => {
                 if (e.button !== undefined && e.button !== 0) return;
                 e.preventDefault();
+
+                if (roamPhase === 'fetching-stick' || roamPhase === 'picking-stick') {
+                    hideGroundStick();
+                }
+                if (roamPhase !== 'roaming') {
+                    roamPhase = 'roaming';
+                }
 
                 const rect = finnEl.getBoundingClientRect();
                 pointerDownX = e.clientX;
@@ -2089,7 +2468,6 @@
                 setVisualState('idle');
 
                 if (!wasDragged) {
-                    // Stay comfortably in place while petting, then pick a fresh target smoothly
                     targetX = posX;
                     targetY = posY;
                     window.petFinn();
@@ -2116,24 +2494,57 @@
             finnHandle.addEventListener('pointercancel', finishLift);
 
             window.addEventListener('resize', () => {
-                const clamped = clampPos(posX, posY);
-                posX = clamped.x;
-                posY = clamped.y;
-                applyPosition();
+                if (roamPhase === 'roaming') {
+                    const clamped = clampPos(posX, posY);
+                    posX = clamped.x;
+                    posY = clamped.y;
+                    applyPosition();
+                }
             });
 
             setInterval(() => {
-                if (isPaused || isLifted || isDragging) return;
+                if (isPaused || isLifted || isDragging || roamPhase === 'peeking' || roamPhase === 'picking-stick') return;
 
                 const dx = targetX - posX;
                 const dy = targetY - posY;
                 const dist = Math.hypot(dx, dy);
 
                 if (dist < 6) {
+                    if (roamPhase === 'exiting') {
+                        beginEdgePeek();
+                        return;
+                    }
+                    if (roamPhase === 'fetching-stick') {
+                        roamPhase = 'picking-stick';
+                        isPaused = true;
+                        setVisualState('sniffing');
+                        pauseTimer = setTimeout(() => {
+                            if (isLifted || isDragging) return;
+                            hideGroundStick();
+                            setHasStick(true);
+                            stickWalksRemaining = 3 + Math.floor(Math.random() * 2);
+                            roamPhase = 'roaming';
+                            setVisualState('idle');
+                            const stickQuote = STICK_QUOTES[Math.floor(Math.random() * STICK_QUOTES.length)];
+                            window.showFinnSpeech(stickQuote, 3600);
+
+                            pauseTimer = setTimeout(() => {
+                                if (!isLifted && !isDragging) {
+                                    pickNewTarget();
+                                    isPaused = false;
+                                }
+                            }, 1300);
+                        }, 1150);
+                        return;
+                    }
+                    if (roamPhase === 'entering') {
+                        roamPhase = 'roaming';
+                    }
+
                     setVisualState('idle');
                     isPaused = true;
                     pauseTimer = setTimeout(() => {
-                        if (!isLifted && !isDragging) {
+                        if (!isLifted && !isDragging && roamPhase === 'roaming') {
                             pickNewTarget();
                             isPaused = false;
                         }
@@ -2143,13 +2554,20 @@
 
                 setVisualState('walking');
 
-                const speed = 3.0;
+                // Trots slightly faster when running to fetch a stick
+                const speed = roamPhase === 'fetching-stick' ? 4.2 : 3.0;
                 const stepX = (dx / dist) * Math.min(speed, dist);
                 const stepY = (dy / dist) * Math.min(speed, dist);
 
-                const clamped = clampPos(posX + stepX, posY + stepY);
-                posX = clamped.x;
-                posY = clamped.y;
+                if (roamPhase === 'exiting' || roamPhase === 'entering') {
+                    const b = getBounds();
+                    posX = posX + stepX;
+                    posY = Math.max(b.minY, Math.min(b.maxY, posY + stepY));
+                } else {
+                    const clamped = clampPos(posX + stepX, posY + stepY);
+                    posX = clamped.x;
+                    posY = clamped.y;
+                }
                 applyPosition();
 
                 if (Math.abs(dx) > 1.5) {
@@ -2163,9 +2581,229 @@
                 }
             }, 60);
 
+            // --- Stick Dragging & Throwing Physics ---
+            const throwStickBtn = document.getElementById('finn-throw-stick-btn');
+            let stickX = 0;
+            let stickY = 0;
+            let stickVx = 0;
+            let stickVy = 0;
+            let stickAngle = 0;
+            let stickSpin = 0;
+            let isDraggingStick = false;
+            let stickDragMoved = false;
+            let stickOffsetX = 0;
+            let stickOffsetY = 0;
+            let lastStickPx = 0;
+            let lastStickPy = 0;
+            let stickPhysRaf = null;
+            let lastStickFrame = 0;
+
+            function setGroundStickPos(x, y, angleDeg = 0) {
+                if (!groundStickEl) return;
+                stickX = x;
+                stickY = y;
+                stickAngle = angleDeg;
+                groundStickEl.style.left = `${stickX}px`;
+                groundStickEl.style.top = `${stickY}px`;
+                groundStickEl.style.transform = `rotate(${stickAngle.toFixed(1)}deg)`;
+            }
+
+            function placeStickAt(x, y, throwVx = 0, throwVy = 0) {
+                if (!groundStickEl) return;
+                const clamped = clampPos(x, y);
+                stickX = clamped.x;
+                stickY = clamped.y;
+                stickVx = throwVx;
+                stickVy = throwVy;
+                stickSpin = (Math.random() > 0.5 ? 1 : -1) * Math.min(720, Math.hypot(throwVx, throwVy) * 0.45);
+                groundStickEl.classList.remove('hidden');
+                setGroundStickPos(stickX, stickY, stickAngle);
+
+                if (Math.hypot(throwVx, throwVy) > 35) {
+                    startStickFlight();
+                } else {
+                    sendFinnToStick(stickX, stickY);
+                }
+            }
+
+            function sendFinnToStick(sx, sy) {
+                if (roamPhase === 'peeking') {
+                    const currentTop = parseFloat(peekContainer?.style.top) || undefined;
+                    returnFromEdge(peekSide, currentTop);
+                }
+                finnEl.classList.remove('hidden');
+                clearTimeout(pauseTimer);
+                isPaused = false;
+                isLifted = false;
+                isDragging = false;
+                roamPhase = 'fetching-stick';
+                roamsSinceLastStick = 0;
+                const clampedTarget = clampPos(sx - 24, sy - 54);
+                targetX = clampedTarget.x;
+                targetY = clampedTarget.y;
+                window.showFinnSpeech('Der Stock fliegt!! Los gehts! 🪵💨', 2400);
+            }
+
+            function startStickFlight() {
+                if (stickPhysRaf !== null) cancelAnimationFrame(stickPhysRaf);
+                lastStickFrame = performance.now();
+
+                function stepStick(now) {
+                    const dt = Math.min(0.033, Math.max(0.004, (now - lastStickFrame) / 1000));
+                    lastStickFrame = now;
+
+                    stickX += stickVx * dt;
+                    stickY += stickVy * dt;
+                    stickAngle += stickSpin * dt;
+
+                    const b = getBounds();
+                    if (stickX < b.minX) {
+                        stickX = b.minX;
+                        stickVx = Math.abs(stickVx) * 0.55;
+                        stickSpin *= -0.6;
+                    } else if (stickX > b.maxX + 20) {
+                        stickX = b.maxX + 20;
+                        stickVx = -Math.abs(stickVx) * 0.55;
+                        stickSpin *= -0.6;
+                    }
+                    if (stickY < b.minY) {
+                        stickY = b.minY;
+                        stickVy = Math.abs(stickVy) * 0.55;
+                    } else if (stickY > b.maxY + 45) {
+                        stickY = b.maxY + 45;
+                        stickVy = -Math.abs(stickVy) * 0.55;
+                    }
+
+                    const drag = Math.pow(0.04, dt);
+                    stickVx *= drag;
+                    stickVy *= drag;
+                    stickSpin *= Math.pow(0.08, dt);
+
+                    setGroundStickPos(stickX, stickY, stickAngle);
+
+                    if (Math.hypot(stickVx, stickVy) < 28 && Math.abs(stickSpin) < 18) {
+                        stickVx = 0;
+                        stickVy = 0;
+                        stickSpin = 0;
+                        stickPhysRaf = null;
+                        sendFinnToStick(stickX, stickY);
+                        return;
+                    }
+
+                    stickPhysRaf = requestAnimationFrame(stepStick);
+                }
+
+                stickPhysRaf = requestAnimationFrame(stepStick);
+            }
+
+            // Override spawnStickAndFetch so spawned sticks also use stickX/stickY and can be grabbed mid-way
+            spawnStickAndFetch = function() {
+                const b = getBounds();
+                let sx = Math.floor(b.minX + 55 + Math.random() * Math.max(60, b.maxX - b.minX - 110));
+                let sy = Math.floor(b.minY + 55 + Math.random() * Math.max(60, b.maxY - b.minY - 110));
+                if (Math.hypot(sx - posX, sy - posY) < 110) {
+                    sx = posX < window.innerWidth * 0.5 ? b.maxX - 55 : b.minX + 55;
+                }
+
+                setGroundStickPos(sx + 26, sy + 58, (Math.random() - 0.5) * 28);
+                groundStickEl?.classList.remove('hidden');
+
+                roamPhase = 'fetching-stick';
+                roamsSinceLastStick = 0;
+                targetX = stickX - 24;
+                targetY = stickY - 54;
+                isPaused = false;
+                window.showFinnSpeech('Oh! Was liegt denn da?! 👀🪵', 2400);
+            };
+
+            if (throwStickBtn) {
+                throwStickBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (stickPhysRaf !== null) {
+                        cancelAnimationFrame(stickPhysRaf);
+                        stickPhysRaf = null;
+                    }
+                    if (hasStick) {
+                        setHasStick(false);
+                    }
+                    const b = getBounds();
+                    const launchX = Math.max(b.minX + 30, Math.min(b.maxX, posX + (facingRight ? 95 : -95)));
+                    const launchY = Math.max(b.minY + 30, Math.min(b.maxY + 20, posY + 30));
+                    const vx = (facingRight ? 1 : -1) * (420 + Math.random() * 240);
+                    const vy = -140 + (Math.random() - 0.5) * 140;
+                    placeStickAt(launchX, launchY, vx, vy);
+                });
+            }
+
+            if (groundStickEl) {
+                groundStickEl.addEventListener('pointerdown', (e) => {
+                    if (e.button !== undefined && e.button !== 0) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    if (stickPhysRaf !== null) {
+                        cancelAnimationFrame(stickPhysRaf);
+                        stickPhysRaf = null;
+                    }
+
+                    const rect = groundStickEl.getBoundingClientRect();
+                    stickOffsetX = e.clientX - rect.left;
+                    stickOffsetY = e.clientY - rect.top;
+                    lastStickPx = e.clientX;
+                    lastStickPy = e.clientY;
+                    stickVx = 0;
+                    stickVy = 0;
+                    isDraggingStick = true;
+                    stickDragMoved = false;
+
+                    if (groundStickEl.setPointerCapture) {
+                        try { groundStickEl.setPointerCapture(e.pointerId); } catch (_) {}
+                    }
+                });
+
+                groundStickEl.addEventListener('pointermove', (e) => {
+                    if (!isDraggingStick) return;
+                    const dxMove = e.clientX - lastStickPx;
+                    const dyMove = e.clientY - lastStickPy;
+                    if (Math.hypot(dxMove, dyMove) > 3) {
+                        stickDragMoved = true;
+                    }
+                    lastStickPx = e.clientX;
+                    lastStickPy = e.clientY;
+
+                    stickVx = stickVx * 0.3 + dxMove * 38 * 0.7;
+                    stickVy = stickVy * 0.3 + dyMove * 38 * 0.7;
+
+                    const nextX = e.clientX - stickOffsetX;
+                    const nextY = e.clientY - stickOffsetY;
+                    stickAngle += dxMove * 0.85;
+                    setGroundStickPos(nextX, nextY, stickAngle);
+                });
+
+                function finishStickThrow(e) {
+                    if (!isDraggingStick) return;
+                    isDraggingStick = false;
+                    if (groundStickEl.hasPointerCapture && e.pointerId !== undefined && groundStickEl.hasPointerCapture(e.pointerId)) {
+                        try { groundStickEl.releasePointerCapture(e.pointerId); } catch (_) {}
+                    }
+
+                    const speed = Math.hypot(stickVx, stickVy);
+                    if (speed > 65) {
+                        startStickFlight();
+                    } else {
+                        stickVx = 0;
+                        stickVy = 0;
+                        sendFinnToStick(stickX, stickY);
+                    }
+                }
+
+                groundStickEl.addEventListener('pointerup', finishStickThrow);
+                groundStickEl.addEventListener('pointercancel', finishStickThrow);
+            }
+
             // Welcome bark shortly after load
             setTimeout(() => {
-                if (!isLifted && !isDragging) {
+                if (!isLifted && !isDragging && roamPhase === 'roaming') {
                     window.showFinnSpeech('Wuff! Happy Birthday! 🐾✨', 4000);
                 }
             }, 1400);
