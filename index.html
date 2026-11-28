@@ -121,12 +121,109 @@
         #finn-companion.walking .finn-body-group {
             animation: finnBounce 0.38s ease-in-out infinite;
         }
+        #finn-companion .finn-body-group,
+        #finn-companion .finn-leg-fl,
+        #finn-companion .finn-leg-fr,
+        #finn-companion .finn-leg-bl,
+        #finn-companion .finn-leg-br,
+        #finn-companion .finn-shin-fl,
+        #finn-companion .finn-shin-fr,
+        #finn-companion .finn-shin-bl,
+        #finn-companion .finn-shin-br,
+        #finn-companion .finn-ear,
+        #finn-companion .finn-tail,
+        #finn-companion .finn-tongue,
+        #finn-mouth-stick {
+            transform-box: view-box;
+        }
+
+        @keyframes finnSitBody {
+            0%, 100% { transform: translate(0px, 5px) rotate(-20deg); }
+            50% { transform: translate(0px, 6.2px) rotate(-18.8deg); }
+        }
+        @keyframes finnSitEar {
+            0%, 100% { transform: rotate(4deg); }
+            50% { transform: rotate(-5deg); }
+        }
+        @keyframes finnShinWalkFront {
+            0%, 100% { transform: rotate(-14deg); }
+            50% { transform: rotate(6deg); }
+        }
+        @keyframes finnShinWalkBack {
+            0%, 100% { transform: rotate(6deg); }
+            50% { transform: rotate(-18deg); }
+        }
+
+        #finn-companion.sitting .finn-body-group {
+            transform-origin: 30px 56px;
+            animation: finnSitBody 2.2s ease-in-out infinite;
+        }
+        /* Front legs stay straight & grounded on the floor while torso tilts back */
+        #finn-companion.sitting .finn-leg-fl {
+            transform-origin: 67.5px 54px;
+            transform: translate(0px, 8px) rotate(20deg);
+            animation: none;
+        }
+        #finn-companion.sitting .finn-leg-fr {
+            transform-origin: 63.5px 54px;
+            transform: translate(0px, 8px) rotate(20deg);
+            animation: none;
+        }
+        #finn-companion.sitting .finn-shin-fl {
+            transform-origin: 67.5px 63px;
+            transform: rotate(-4deg);
+            animation: none;
+        }
+        #finn-companion.sitting .finn-shin-fr {
+            transform-origin: 63.5px 63px;
+            transform: rotate(-4deg);
+            animation: none;
+        }
+        /* Hind legs tuck naturally under the sitting haunch */
+        #finn-companion.sitting .finn-leg-bl {
+            transform-origin: 30px 54px;
+            transform: translate(2px, 4px) rotate(42deg);
+            animation: none;
+        }
+        #finn-companion.sitting .finn-shin-bl {
+            transform-origin: 29.5px 63px;
+            transform: rotate(-44deg);
+            animation: none;
+        }
+        #finn-companion.sitting .finn-leg-br {
+            transform-origin: 28px 53px;
+            transform: translate(2px, 4px) rotate(42deg);
+            animation: none;
+        }
+        #finn-companion.sitting .finn-shin-br {
+            transform-origin: 27.5px 62.5px;
+            transform: rotate(-44deg);
+            animation: none;
+        }
+        #finn-companion.sitting .finn-ear {
+            transform-origin: 69px 21px;
+            animation: finnSitEar 2.2s ease-in-out infinite;
+        }
+        #finn-companion.sitting .finn-tail {
+            animation: finnTailWag 0.7s ease-in-out infinite;
+        }
+
         #finn-companion.idle .finn-body-group {
             animation: finnIdle 1.8s ease-in-out infinite;
         }
         #finn-companion.sniffing .finn-body-group {
             transform-origin: 55px 50px;
             animation: finnSniff 0.65s ease-in-out infinite;
+        }
+        #finn-companion.sniffing .finn-leg-fl,
+        #finn-companion.sniffing .finn-leg-fr {
+            transform-origin: 65px 54px;
+            transform: rotate(-6deg);
+        }
+        #finn-companion.sniffing .finn-shin-fl,
+        #finn-companion.sniffing .finn-shin-fr {
+            transform-origin: 65px 63px;
+            transform: rotate(10deg);
         }
         #finn-companion.sniffing .finn-tail {
             animation: finnTailFast 0.18s ease-in-out infinite;
@@ -137,6 +234,10 @@
         #finn-companion.lifted .finn-leg-fr,
         #finn-companion.lifted .finn-leg-bl,
         #finn-companion.lifted .finn-leg-br,
+        #finn-companion.lifted .finn-shin-fl,
+        #finn-companion.lifted .finn-shin-fr,
+        #finn-companion.lifted .finn-shin-bl,
+        #finn-companion.lifted .finn-shin-br,
         #finn-companion.lifted .finn-ear,
         #finn-companion.lifted .finn-tail {
             animation: none;
@@ -155,6 +256,18 @@
         }
         #finn-companion.lifted .finn-leg-br {
             transform-origin: 29px 54px;
+        }
+        #finn-companion.lifted .finn-shin-fl {
+            transform-origin: 67px 63px;
+        }
+        #finn-companion.lifted .finn-shin-fr {
+            transform-origin: 63px 63px;
+        }
+        #finn-companion.lifted .finn-shin-bl {
+            transform-origin: 28.5px 63px;
+        }
+        #finn-companion.lifted .finn-shin-br {
+            transform-origin: 25.5px 62px;
         }
         #finn-companion.lifted .finn-ear {
             transform-origin: 69px 21px;
@@ -178,17 +291,33 @@
             transform-origin: 67px 54px;
             animation: finnLegFront 0.38s ease-in-out infinite;
         }
+        #finn-companion.walking .finn-shin-fl {
+            transform-origin: 67px 63px;
+            animation: finnShinWalkFront 0.38s ease-in-out infinite;
+        }
         #finn-companion.walking .finn-leg-fr {
             transform-origin: 63px 54px;
             animation: finnLegBack 0.38s ease-in-out infinite;
+        }
+        #finn-companion.walking .finn-shin-fr {
+            transform-origin: 63px 63px;
+            animation: finnShinWalkBack 0.38s ease-in-out infinite;
         }
         #finn-companion.walking .finn-leg-bl {
             transform-origin: 31px 54px;
             animation: finnLegBack 0.38s ease-in-out infinite;
         }
+        #finn-companion.walking .finn-shin-bl {
+            transform-origin: 28.5px 63px;
+            animation: finnShinWalkBack 0.38s ease-in-out infinite;
+        }
         #finn-companion.walking .finn-leg-br {
             transform-origin: 29px 54px;
             animation: finnLegFront 0.38s ease-in-out infinite;
+        }
+        #finn-companion.walking .finn-shin-br {
+            transform-origin: 25.5px 62px;
+            animation: finnShinWalkFront 0.38s ease-in-out infinite;
         }
         #finn-companion .finn-tongue {
             transform-origin: 82px 31px;
@@ -265,6 +394,11 @@
                     <span class="hidden lg:inline">Import</span>
                 </button>
                 <input type="file" id="json-import-input" accept="application/json,.json" class="hidden" onchange="handleImportJson(event)">
+
+                <button id="finn-visibility-btn" type="button" onclick="toggleFinnVisibility()" class="p-2.5 sm:px-3 sm:py-2 rounded-xl bg-cardBg hover:bg-cardBorder/60 border border-cardBorder text-neutral-300 hover:text-champagne-300 text-xs font-medium flex items-center space-x-1.5 transition-colors cursor-pointer" title="Finn ausblenden / einblenden">
+                    <i id="finn-visibility-icon" data-lucide="eye-off" class="w-4 h-4"></i>
+                    <span id="finn-visibility-label" class="hidden xl:inline">Finn aus</span>
+                </button>
 
                 <button onclick="openEditorModal(null)" class="flex items-center space-x-2 bg-champagne-500 hover:bg-champagne-400 text-black px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-md cursor-pointer">
                     <i data-lucide="plus" class="w-4 h-4"></i>
@@ -482,17 +616,21 @@
                 </div>
             </div>
 
-            <div class="p-6 border-t border-cardBorder bg-darkBg/50 rounded-b-3xl flex flex-wrap items-center justify-between gap-3">
+            <div class="p-4 sm:p-6 border-t border-cardBorder bg-darkBg/50 rounded-b-3xl flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center space-x-2">
-                    <button onclick="editCurrentDate()" class="px-4 py-2.5 rounded-xl border border-champagne-500/40 hover:bg-champagne-500/10 text-champagne-300 text-xs font-semibold flex items-center space-x-1.5 transition-all cursor-pointer">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-cardBg hover:bg-cardBorder border border-cardBorder text-neutral-200 hover:text-white text-xs sm:text-sm font-medium flex items-center space-x-1.5 transition-all cursor-pointer">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                        <span>Schliessen</span>
+                    </button>
+                    <button type="button" onclick="editCurrentDate()" class="px-3.5 py-2.5 rounded-xl border border-champagne-500/40 hover:bg-champagne-500/10 text-champagne-300 text-xs font-semibold flex items-center space-x-1.5 transition-all cursor-pointer">
                         <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                         <span>Bearbeiten</span>
                     </button>
-                    <button onclick="deleteCurrentDate()" class="px-3 py-2.5 rounded-xl border border-red-500/30 hover:bg-red-500/10 text-red-400 text-xs font-semibold flex items-center space-x-1 transition-all cursor-pointer">
+                    <button type="button" onclick="deleteCurrentDate()" class="px-3 py-2.5 rounded-xl border border-red-500/30 hover:bg-red-500/10 text-red-400 text-xs font-semibold flex items-center space-x-1 transition-all cursor-pointer" title="Löschen">
                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
-                <button id="modal-redeem-btn" onclick="toggleRedeemCurrentDate()" class="px-6 py-3 rounded-xl font-semibold text-sm transition-all shadow-lg flex items-center space-x-2 bg-champagne-500 hover:bg-champagne-400 text-black cursor-pointer">
+                <button id="modal-redeem-btn" type="button" onclick="toggleRedeemCurrentDate()" class="w-full sm:w-auto justify-center px-6 py-3 rounded-xl font-semibold text-sm transition-all shadow-lg flex items-center space-x-2 bg-champagne-500 hover:bg-champagne-400 text-black cursor-pointer">
                     <i data-lucide="sparkles" class="w-4 h-4"></i>
                     <span>Erlebnis einlösen</span>
                 </button>
@@ -502,10 +640,17 @@
 
     <!-- Lightbox Modal für Erinnerungsfotos -->
     <div id="lightbox-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md hidden" onclick="closeLightbox()">
-        <button onclick="closeLightbox()" class="absolute top-6 right-6 bg-black/70 hover:bg-black text-white p-3 rounded-full border border-white/15 cursor-pointer">
+        <button type="button" onclick="closeLightbox()" class="absolute top-6 right-6 bg-black/70 hover:bg-black text-white p-3 rounded-full border border-white/15 cursor-pointer z-10" title="Schliessen (Esc)">
             <i data-lucide="x" class="w-6 h-6"></i>
         </button>
+        <button id="lightbox-prev-btn" type="button" onclick="event.stopPropagation(); stepLightbox(-1)" class="hidden absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 bg-black/70 hover:bg-black text-white p-3 rounded-full border border-white/15 cursor-pointer z-10" title="Vorheriges Foto (Pfeil links)">
+            <i data-lucide="chevron-left" class="w-6 h-6"></i>
+        </button>
         <img id="lightbox-img" src="" alt="Vollbild Erinnerung" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" onclick="event.stopPropagation()">
+        <button id="lightbox-next-btn" type="button" onclick="event.stopPropagation(); stepLightbox(1)" class="hidden absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 bg-black/70 hover:bg-black text-white p-3 rounded-full border border-white/15 cursor-pointer z-10" title="Nächstes Foto (Pfeil rechts)">
+            <i data-lucide="chevron-right" class="w-6 h-6"></i>
+        </button>
+        <div id="lightbox-counter" class="hidden absolute bottom-6 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-black/75 border border-white/15 text-xs text-neutral-200"></div>
     </div>
 
     <!-- Editor Modal -->
@@ -1464,7 +1609,7 @@
 
             grid.innerHTML = memory.photos.map((src, idx) => `
                 <div class="relative group aspect-square rounded-2xl overflow-hidden border border-cardBorder bg-darkBg">
-                    <img src="${src}" alt="Erinnerungsfoto ${idx + 1}" onclick="openLightbox('${src}')" class="w-full h-full object-cover cursor-zoom-in group-hover:scale-105 transition-transform duration-300">
+                    <img src="${src}" alt="Erinnerungsfoto ${idx + 1}" onclick="openLightbox(memoriesById['${id}'].photos[${idx}], memoriesById['${id}'].photos, ${idx})" class="w-full h-full object-cover cursor-zoom-in group-hover:scale-105 transition-transform duration-300">
                     <button type="button" onclick="removeMemoryPhoto(${idx})" title="Foto entfernen" class="absolute top-2 right-2 bg-black/75 hover:bg-red-600 text-white p-1.5 rounded-full opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer">
                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     </button>
@@ -1551,15 +1696,54 @@
             }
         }
 
-        function openLightbox(src) {
+        let lightboxPhotos = [];
+        let lightboxIndex = -1;
+
+        function updateLightboxControls() {
+            const prevBtn = document.getElementById('lightbox-prev-btn');
+            const nextBtn = document.getElementById('lightbox-next-btn');
+            const counterEl = document.getElementById('lightbox-counter');
+            const hasGallery = Array.isArray(lightboxPhotos) && lightboxPhotos.length > 1 && lightboxIndex >= 0;
+
+            if (prevBtn) prevBtn.classList.toggle('hidden', !hasGallery);
+            if (nextBtn) nextBtn.classList.toggle('hidden', !hasGallery);
+            if (counterEl) {
+                counterEl.classList.toggle('hidden', !hasGallery);
+                if (hasGallery) {
+                    counterEl.textContent = `${lightboxIndex + 1} / ${lightboxPhotos.length}`;
+                }
+            }
+        }
+
+        function openLightbox(src, photosList = null, index = -1) {
+            if (Array.isArray(photosList) && photosList.length > 0) {
+                lightboxPhotos = photosList;
+                lightboxIndex = index >= 0 ? index : Math.max(0, photosList.indexOf(src));
+            } else {
+                lightboxPhotos = [];
+                lightboxIndex = -1;
+            }
             document.getElementById('lightbox-img').src = src;
             document.getElementById('lightbox-modal').classList.remove('hidden');
+            updateLightboxControls();
             lucide.createIcons();
+            syncFinnModalPause();
+        }
+
+        function stepLightbox(delta) {
+            if (!Array.isArray(lightboxPhotos) || lightboxPhotos.length <= 1 || lightboxIndex < 0) return;
+            lightboxIndex = (lightboxIndex + delta + lightboxPhotos.length) % lightboxPhotos.length;
+            document.getElementById('lightbox-img').src = lightboxPhotos[lightboxIndex];
+            updateLightboxControls();
         }
 
         function closeLightbox() {
             document.getElementById('lightbox-modal').classList.add('hidden');
             document.getElementById('lightbox-img').src = '';
+            lightboxPhotos = [];
+            lightboxIndex = -1;
+            updateLightboxControls();
+            syncFinnModalPause();
         }
 
         function openDateModal(id) {
@@ -1606,6 +1790,7 @@
 
             document.getElementById('date-modal').classList.remove('hidden');
             lucide.createIcons();
+            syncFinnModalPause();
         }
 
         function closeModal() {
@@ -1618,6 +1803,7 @@
             }
             document.getElementById('date-modal').classList.add('hidden');
             selectedDateId = null;
+            syncFinnModalPause();
         }
 
         function toggleRedeemCurrentDate() {
@@ -1698,10 +1884,12 @@
 
             document.getElementById('editor-modal').classList.remove('hidden');
             lucide.createIcons();
+            syncFinnModalPause();
         }
 
         function closeEditorModal() {
             document.getElementById('editor-modal').classList.add('hidden');
+            syncFinnModalPause();
         }
 
         function saveExperience(event) {
@@ -1822,6 +2010,9 @@
                         <span class="w-1.5 h-1.5 rounded-full bg-amberAccent animate-pulse"></span>
                         <span>Finn</span>
                     </div>
+                    <button id="finn-sit-btn" type="button" title="Sitz machen und dich anschauen" class="bg-darkBg/90 hover:bg-champagne-500/20 border border-champagne-500/40 px-1.5 py-0.5 rounded-full text-[10px] text-champagne-300 shadow-md cursor-pointer transition-colors">
+                        Sitz
+                    </button>
                     <button id="finn-throw-stick-btn" type="button" title="Stock auf den Boden legen und werfen" class="bg-darkBg/90 hover:bg-champagne-500/20 border border-champagne-500/40 px-1.5 py-0.5 rounded-full text-[10px] text-champagne-300 shadow-md cursor-pointer transition-colors">
                         🪵
                     </button>
@@ -1850,15 +2041,23 @@
                             <path d="M24 48 Q12 43 6 32" stroke="#B84221" stroke-width="3.2" stroke-linecap="round" fill="none" />
                         </g>
 
-                        <!-- Back Left Leg (darker) -->
+                        <!-- Back Left Leg (darker, articulated hip + knee/hock) -->
                         <g class="finn-leg-bl">
-                            <path d="M30 54 L27 66 L29 72 L33 72 L32 65 L35 55 Z" fill="#631A08" />
-                            <path d="M27 56 Q24 61 27 65" stroke="#7A210B" stroke-width="2" fill="none" stroke-linecap="round" />
+                            <path d="M29.5 53.5 Q27 59 27.5 64 L32 64 Q32.5 59 35 54.5 Z" fill="#631A08" />
+                            <path d="M27.5 56 Q24.5 60.5 27 64.5" stroke="#7A210B" stroke-width="2" fill="none" stroke-linecap="round" />
+                            <g class="finn-shin-bl">
+                                <circle cx="29.5" cy="63" r="2.2" fill="#631A08" />
+                                <path d="M27.5 62.5 L28.5 72 L32.5 72 L31.5 62.5 Z" fill="#631A08" />
+                            </g>
                         </g>
 
-                        <!-- Front Left Leg (darker) -->
+                        <!-- Front Left Leg (darker, articulated shoulder + carpus) -->
                         <g class="finn-leg-fl">
-                            <path d="M65 54 L65 72 L69 72 L69 54 Z" fill="#631A08" />
+                            <path d="M65.5 53.5 L65.5 64 L69.5 64 L69.5 53.5 Z" fill="#631A08" />
+                            <g class="finn-shin-fl">
+                                <circle cx="67.5" cy="63" r="2.1" fill="#631A08" />
+                                <path d="M65.5 62.5 L65 72 L69 72 L69.5 62.5 Z" fill="#631A08" />
+                            </g>
                         </g>
 
                         <!-- Torso & Silky Chest Feathering -->
@@ -1866,16 +2065,24 @@
                         <!-- Chest Feathering -->
                         <path d="M68 44 Q75 50 71 57 Q68 55 67 59 Q64 56 62 59 Q61 55 58 57" fill="url(#irishSetterHighlight)" />
 
-                        <!-- Back Right Leg -->
+                        <!-- Back Right Leg (articulated hip + knee/hock) -->
                         <g class="finn-leg-br">
-                            <path d="M27 53 L24 65 L26 72 L30 72 L29 65 L33 54 Z" fill="url(#irishSetterCoat)" />
-                            <path d="M24 55 Q21 60 24 64" stroke="#A8381B" stroke-width="2" fill="none" stroke-linecap="round" />
+                            <path d="M27.5 53 Q25 58.5 25.5 63.5 L30 63.5 Q30.5 58.5 33 54 Z" fill="url(#irishSetterCoat)" />
+                            <path d="M25 55.5 Q22 60 24.5 64" stroke="#A8381B" stroke-width="2" fill="none" stroke-linecap="round" />
+                            <g class="finn-shin-br">
+                                <circle cx="27.5" cy="62.5" r="2.2" fill="url(#irishSetterCoat)" />
+                                <path d="M25.5 62 L26.5 72 L30.5 72 L29.5 62 Z" fill="url(#irishSetterCoat)" />
+                            </g>
                         </g>
 
-                        <!-- Front Right Leg -->
+                        <!-- Front Right Leg (articulated shoulder + carpus) -->
                         <g class="finn-leg-fr">
-                            <path d="M61 54 L61 72 L65 72 L65 54 Z" fill="url(#irishSetterCoat)" />
-                            <path d="M61 56 Q58 61 61 66" stroke="#A8381B" stroke-width="1.8" fill="none" stroke-linecap="round" />
+                            <path d="M61.5 53.5 L61.5 64 L65.5 64 L65.5 53.5 Z" fill="url(#irishSetterCoat)" />
+                            <path d="M61.5 56 Q58.5 61 61 66" stroke="#A8381B" stroke-width="1.8" fill="none" stroke-linecap="round" />
+                            <g class="finn-shin-fr">
+                                <circle cx="63.5" cy="63" r="2.1" fill="url(#irishSetterCoat)" />
+                                <path d="M61.5 62.5 L61 72 L65 72 L65.5 62.5 Z" fill="url(#irishSetterCoat)" />
+                            </g>
                         </g>
 
                         <!-- Neck & Head -->
@@ -1938,6 +2145,10 @@
             const finnLegFr = finnEl ? finnEl.querySelector('.finn-leg-fr') : null;
             const finnLegBl = finnEl ? finnEl.querySelector('.finn-leg-bl') : null;
             const finnLegBr = finnEl ? finnEl.querySelector('.finn-leg-br') : null;
+            const finnShinFl = finnEl ? finnEl.querySelector('.finn-shin-fl') : null;
+            const finnShinFr = finnEl ? finnEl.querySelector('.finn-shin-fr') : null;
+            const finnShinBl = finnEl ? finnEl.querySelector('.finn-shin-bl') : null;
+            const finnShinBr = finnEl ? finnEl.querySelector('.finn-shin-br') : null;
             const finnEar = finnEl ? finnEl.querySelector('.finn-ear') : null;
             const finnTail = finnEl ? finnEl.querySelector('.finn-tail') : null;
             if (!finnEl || !finnHandle || !finnSvg) return;
@@ -1999,6 +2210,8 @@
             const bodyJoint = { angle: 0, vel: 0, stiffness: 90, damping: 10.5 };
             const frontLegJoint = { angle: 0, vel: 0, stiffness: 56, damping: 6.8 };
             const backLegJoint = { angle: 0, vel: 0, stiffness: 48, damping: 6.2 };
+            const frontShinJoint = { angle: 0, vel: 0, stiffness: 50, damping: 6.0 };
+            const backShinJoint = { angle: 0, vel: 0, stiffness: 44, damping: 5.6 };
             const earJoint = { angle: 0, vel: 0, stiffness: 45, damping: 5.5 };
             const tailJoint = { angle: 0, vel: 0, stiffness: 40, damping: 5.2 };
 
@@ -2111,6 +2324,8 @@
                 bodyJoint.angle = 0; bodyJoint.vel = 0;
                 frontLegJoint.angle = 0; frontLegJoint.vel = 0;
                 backLegJoint.angle = 0; backLegJoint.vel = 0;
+                frontShinJoint.angle = 0; frontShinJoint.vel = 0;
+                backShinJoint.angle = 0; backShinJoint.vel = 0;
                 earJoint.angle = 0; earJoint.vel = 0;
                 tailJoint.angle = 0; tailJoint.vel = 0;
                 if (finnBodyGroup) finnBodyGroup.style.transform = '';
@@ -2118,6 +2333,10 @@
                 if (finnLegFr) finnLegFr.style.transform = '';
                 if (finnLegBl) finnLegBl.style.transform = '';
                 if (finnLegBr) finnLegBr.style.transform = '';
+                if (finnShinFl) finnShinFl.style.transform = '';
+                if (finnShinFr) finnShinFr.style.transform = '';
+                if (finnShinBl) finnShinBl.style.transform = '';
+                if (finnShinBr) finnShinBr.style.transform = '';
                 if (finnEar) finnEar.style.transform = '';
                 if (finnTail) finnTail.style.transform = '';
             }
@@ -2138,6 +2357,10 @@
                 if (finnLegFr) finnLegFr.style.transform = `rotate(${(frontLegJoint.angle * 0.85 * sign).toFixed(1)}deg)`;
                 if (finnLegBl) finnLegBl.style.transform = `rotate(${(backLegJoint.angle * sign).toFixed(1)}deg)`;
                 if (finnLegBr) finnLegBr.style.transform = `rotate(${(backLegJoint.angle * 0.88 * sign).toFixed(1)}deg)`;
+                if (finnShinFl) finnShinFl.style.transform = `rotate(${(frontShinJoint.angle * sign).toFixed(1)}deg)`;
+                if (finnShinFr) finnShinFr.style.transform = `rotate(${(frontShinJoint.angle * 0.85 * sign).toFixed(1)}deg)`;
+                if (finnShinBl) finnShinBl.style.transform = `rotate(${(backShinJoint.angle * sign).toFixed(1)}deg)`;
+                if (finnShinBr) finnShinBr.style.transform = `rotate(${(backShinJoint.angle * 0.88 * sign).toFixed(1)}deg)`;
                 if (finnEar) finnEar.style.transform = `rotate(${(earJoint.angle * sign).toFixed(1)}deg)`;
                 if (finnTail) finnTail.style.transform = `rotate(${(tailJoint.angle * sign).toFixed(1)}deg)`;
             }
@@ -2163,12 +2386,16 @@
                     const bodyTarget = Math.max(-14, Math.min(14, -pointerVx * 0.018));
                     const frontLegTarget = swing + verticalKick * 0.8;
                     const backLegTarget = swing * 1.15 - verticalKick * 0.7;
+                    const frontShinTarget = Math.max(-24, Math.min(24, -swing * 0.55 + verticalKick * 0.5));
+                    const backShinTarget = Math.max(-28, Math.min(24, -swing * 0.65 - verticalKick * 0.5));
                     const earTarget = swing * 1.25 - 6;
                     const tailTarget = -swing * 1.1 + 8;
 
                     stepSpringJoint(bodyJoint, bodyTarget, dt);
                     stepSpringJoint(frontLegJoint, frontLegTarget, dt);
                     stepSpringJoint(backLegJoint, backLegTarget, dt);
+                    stepSpringJoint(frontShinJoint, frontShinTarget, dt);
+                    stepSpringJoint(backShinJoint, backShinTarget, dt);
                     stepSpringJoint(earJoint, earTarget, dt);
                     stepSpringJoint(tailJoint, tailTarget, dt);
 
@@ -2187,7 +2414,7 @@
             }
 
             function setVisualState(state) {
-                finnEl.classList.remove('idle', 'walking', 'lifted', 'sniffing');
+                finnEl.classList.remove('idle', 'walking', 'lifted', 'sniffing', 'sitting');
                 finnEl.classList.add(state);
                 if (state === 'lifted') {
                     startRagdollLoop();
@@ -2377,6 +2604,10 @@
             finnHandle.addEventListener('pointerdown', (e) => {
                 if (e.button !== undefined && e.button !== 0) return;
                 e.preventDefault();
+
+                clearTimeout(sitTimer);
+                isSittingWatching = false;
+                resetEyeLook();
 
                 if (roamPhase === 'fetching-stick' || roamPhase === 'picking-stick') {
                     hideGroundStick();
@@ -2801,9 +3032,179 @@
                 groundStickEl.addEventListener('pointercancel', finishStickThrow);
             }
 
+            const finnEye = finnSvg.querySelector('circle[cx="76.5"][cy="22.5"]');
+            const finnPupilGlint = finnSvg.querySelector('circle[cx="77"][cy="22"]');
+            let isSittingWatching = false;
+            let sitTimer = null;
+            let isManuallyHidden = false;
+            let isPausedForModal = false;
+
+            function resetEyeLook() {
+                if (finnEye) finnEye.setAttribute('transform', '');
+                if (finnPupilGlint) finnPupilGlint.setAttribute('transform', '');
+            }
+
+            function updateEyeLookToward(clientX, clientY) {
+                if (!finnEye) return;
+                const rect = finnSvg.getBoundingClientRect();
+                const eyeScreenX = rect.left + rect.width * (76.5 / 105);
+                const eyeScreenY = rect.top + rect.height * (22.5 / 82);
+                const dx = clientX - eyeScreenX;
+                const dy = clientY - eyeScreenY;
+                const dist = Math.hypot(dx, dy) || 1;
+                const maxShift = 1.4;
+                const shiftX = Math.max(-maxShift, Math.min(maxShift, (dx / dist) * maxShift)) * (facingRight ? 1 : -1);
+                const shiftY = Math.max(-maxShift, Math.min(maxShift, (dy / dist) * maxShift));
+                finnEye.setAttribute('transform', `translate(${shiftX.toFixed(2)} ${shiftY.toFixed(2)})`);
+                if (finnPupilGlint) {
+                    finnPupilGlint.setAttribute('transform', `translate(${shiftX.toFixed(2)} ${shiftY.toFixed(2)})`);
+                }
+            }
+
+            function triggerSeatedAction(poseClass, durationMs, speechText) {
+                if (isLifted || isDragging || isManuallyHidden || isPausedForModal || roamPhase === 'peeking' || roamPhase === 'picking-stick') return;
+                clearTimeout(sitTimer);
+                clearTimeout(pauseTimer);
+                if (roamPhase === 'fetching-stick') {
+                    hideGroundStick();
+                }
+                roamPhase = 'roaming';
+                targetX = posX;
+                targetY = posY;
+                isSittingWatching = true;
+                isPaused = true;
+                setVisualState(poseClass);
+                if (speechText) {
+                    window.showFinnSpeech(speechText, Math.min(durationMs, 3500));
+                }
+                sitTimer = setTimeout(() => {
+                    isSittingWatching = false;
+                    resetEyeLook();
+                    if (!isLifted && !isDragging && !isPausedForModal && roamPhase === 'roaming') {
+                        setVisualState('idle');
+                        pickNewTarget();
+                        isPaused = false;
+                    }
+                }, durationMs);
+            }
+
+            window.finnSitAndLook = function(durationMs = 4500, speechText = 'Sitz... ich schau dich an! 👀🐾') {
+                triggerSeatedAction('sitting', durationMs, speechText);
+            };
+
+            const sitBtn = document.getElementById('finn-sit-btn');
+            if (sitBtn) {
+                sitBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    window.finnSitAndLook(4500, 'Sitz! Ich schau dich an! 👀🐾');
+                });
+            }
+
+            document.addEventListener('pointermove', (e) => {
+                if (!isSittingWatching || isManuallyHidden || isPausedForModal) return;
+                updateEyeLookToward(e.clientX, e.clientY);
+            });
+
+            // Occasionally sit down and watch the user while roaming
+            setInterval(() => {
+                if (isPaused || isLifted || isDragging || isManuallyHidden || isPausedForModal || hasStick || isSittingWatching) return;
+                if (roamPhase === 'roaming' && Math.random() < 0.22) {
+                    window.finnSitAndLook(4200, 'Wuff? Schau mal her! 👀🐾');
+                }
+            }, 9500);
+
+            function applyFinnVisibilityState() {
+                const btn = document.getElementById('finn-visibility-btn');
+                const label = document.getElementById('finn-visibility-label');
+                const icon = document.getElementById('finn-visibility-icon');
+
+                const shouldHide = isManuallyHidden || isPausedForModal;
+                if (shouldHide) {
+                    isPaused = true;
+                    isLifted = false;
+                    isDragging = false;
+                    stopRagdollLoop();
+                    finnEl.classList.add('hidden');
+                    if (finnBubble) {
+                        finnBubble.classList.remove('opacity-100');
+                        finnBubble.classList.add('opacity-0');
+                    }
+                    if (roamPhase === 'peeking') {
+                        clearPeekTimers();
+                        hidePeekFace();
+                        roamPhase = 'roaming';
+                    }
+                } else {
+                    if (roamPhase !== 'peeking') {
+                        finnEl.classList.remove('hidden');
+                    }
+                    if (!isLifted && !isDragging && !isSittingWatching) {
+                        isPaused = false;
+                    }
+                }
+
+                if (btn) {
+                    btn.title = isManuallyHidden ? 'Finn wieder einblenden' : 'Finn ausblenden';
+                }
+                if (label) {
+                    label.textContent = isManuallyHidden ? 'Finn an' : 'Finn aus';
+                }
+                if (icon) {
+                    icon.setAttribute('data-lucide', isManuallyHidden ? 'eye' : 'eye-off');
+                    if (window.lucide) lucide.createIcons();
+                }
+            }
+
+            window.toggleFinnVisibility = function() {
+                isManuallyHidden = !isManuallyHidden;
+                applyFinnVisibilityState();
+            };
+
+            window.syncFinnModalPause = function() {
+                const lightboxOpen = !document.getElementById('lightbox-modal')?.classList.contains('hidden');
+                const dateModalOpen = !document.getElementById('date-modal')?.classList.contains('hidden');
+                const editorModalOpen = !document.getElementById('editor-modal')?.classList.contains('hidden');
+                isPausedForModal = Boolean(lightboxOpen || dateModalOpen || editorModalOpen);
+                applyFinnVisibilityState();
+            };
+
+            document.addEventListener('keydown', (e) => {
+                const lightboxModal = document.getElementById('lightbox-modal');
+                const editorModal = document.getElementById('editor-modal');
+                const dateModal = document.getElementById('date-modal');
+
+                const lightboxVisible = lightboxModal && !lightboxModal.classList.contains('hidden');
+                const editorVisible = editorModal && !editorModal.classList.contains('hidden');
+                const dateVisible = dateModal && !dateModal.classList.contains('hidden');
+
+                if (lightboxVisible) {
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        closeLightbox();
+                    } else if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        stepLightbox(-1);
+                    } else if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        stepLightbox(1);
+                    }
+                    return;
+                }
+
+                if (e.key === 'Escape') {
+                    if (editorVisible) {
+                        e.preventDefault();
+                        closeEditorModal();
+                    } else if (dateVisible) {
+                        e.preventDefault();
+                        closeModal();
+                    }
+                }
+            });
+
             // Welcome bark shortly after load
             setTimeout(() => {
-                if (!isLifted && !isDragging && roamPhase === 'roaming') {
+                if (!isLifted && !isDragging && !isManuallyHidden && !isPausedForModal && roamPhase === 'roaming') {
                     window.showFinnSpeech('Wuff! Happy Birthday! 🐾✨', 4000);
                 }
             }, 1400);
